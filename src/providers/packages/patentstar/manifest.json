@@ -1,0 +1,29 @@
+{
+  "id": "patentstar",
+  "name": "PatentStar",
+  "version": "1.0.0",
+  "sourceType": "patent",
+  "description": "PatentStar patent search and detail lookup",
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://www.patentstar.com.cn/*", "https://bns.patentstar.com.cn/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": true },
+    "loginName": {
+      "type": "string",
+      "default": "",
+      "label": "Login Name",
+      "labelZh": "登录账号"
+    },
+    "password": {
+      "type": "string",
+      "default": "",
+      "label": "Password",
+      "labelZh": "登录密码",
+      "secret": true
+    }
+  },
+  "rateLimitPerMinute": 30,
+  "searchTimeoutMs": 60000
+}

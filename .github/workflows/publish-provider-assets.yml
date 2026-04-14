@@ -1,0 +1,57 @@
+name: Publish Provider Assets
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PROVIDER_REPO_URL: https://github.com/${{ github.repository }}
+      PROVIDER_RELEASE_TAG: providers-registry-latest
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build provider assets
+        run: npm run build
+
+      - name: Ensure mutable release exists
+        shell: bash
+        run: |
+          if gh release view "$PROVIDER_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$PROVIDER_RELEASE_TAG" \
+              --title "Provider Registry Latest" \
+              --notes "Mutable provider registry assets published from the latest main branch build." \
+              --prerelease
+          else
+            gh release create "$PROVIDER_RELEASE_TAG" \
+              --title "Provider Registry Latest" \
+              --notes "Mutable provider registry assets published from the latest main branch build." \
+              --target "$GITHUB_SHA" \
+              --prerelease
+          fi
+
+      - name: Upload registry and provider archives
+        shell: bash
+        run: |
+          gh release upload "$PROVIDER_RELEASE_TAG" registry.json dist/*.zip --clobber

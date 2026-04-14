@@ -9,17 +9,22 @@ const root = path.join(__dirname, "..");
 const packagesDir = path.join(root, "src", "providers", "packages");
 const distDir = path.join(root, "dist");
 const repoUrl = process.env.PROVIDER_REPO_URL || "https://github.com/X-T-E-R/resource-search-providers";
-const rawBase = resolveRawBase(repoUrl);
+const releaseTag = process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
+const releaseBase = resolveReleaseBase(repoUrl, releaseTag);
 
-function resolveRawBase(input) {
+function resolveReleaseBase(input, tag) {
   const normalized = input.trim().replace(/\/+$/, "");
   const githubMatch = normalized.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?$/i);
   if (githubMatch) {
     const [, owner, repo] = githubMatch;
-    return `https://raw.githubusercontent.com/${owner}/${repo}/main`;
+    return `https://github.com/${owner}/${repo}/releases/download/${tag}`;
   }
-  if (/^https:\/\/raw\.githubusercontent\.com\//i.test(normalized)) {
-    return normalized;
+  const releaseMatch = normalized.match(
+    /^https:\/\/github\.com\/([^/]+)\/([^/]+?)\/releases(?:\/download\/([^/]+)|\/latest\/download)$/i,
+  );
+  if (releaseMatch) {
+    const [, owner, repo, explicitTag] = releaseMatch;
+    return `https://github.com/${owner}/${repo}/releases/download/${explicitTag || tag}`;
   }
   throw new Error(`Unsupported PROVIDER_REPO_URL: ${input}`);
 }
@@ -77,7 +82,7 @@ for (const id of ids) {
   registry.providers.push({
     id: manifest.id,
     version: manifest.version,
-    downloadUrl: `${rawBase}/dist/${zipName}`,
+    downloadUrl: `${releaseBase}/${zipName}`,
     ...(manifest.minPluginVersion ? { minPluginVersion: manifest.minPluginVersion } : {}),
   });
   console.log(`[build-providers] built ${id}`);

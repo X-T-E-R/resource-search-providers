@@ -2,7 +2,7 @@
   "name": "resource-search-providers",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "External academic provider packages for Zotero Resource Search MCP",
   "scripts": {
     "build": "node scripts/build-providers.mjs",
