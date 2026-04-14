@@ -62,15 +62,16 @@ for (const id of ids) {
   if (!providerJs) {
     throw new Error(`Failed to bundle provider ${id}`);
   }
+  const normalizedProviderJs = `${providerJs}\n;globalThis.__zrs_exports = __zrs_exports;\n`;
 
   const bundleDir = path.join(distDir, id);
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.writeFileSync(path.join(bundleDir, "manifest.json"), manifestText, "utf8");
-  fs.writeFileSync(path.join(bundleDir, "provider.js"), providerJs, "utf8");
+  fs.writeFileSync(path.join(bundleDir, "provider.js"), normalizedProviderJs, "utf8");
 
   const zip = new JSZip();
   zip.file("manifest.json", manifestText);
-  zip.file("provider.js", providerJs);
+  zip.file("provider.js", normalizedProviderJs);
   const zipBuffer = await zip.generateAsync({
     type: "nodebuffer",
     compression: "DEFLATE",
