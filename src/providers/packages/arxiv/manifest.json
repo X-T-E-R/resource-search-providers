@@ -1,7 +1,7 @@
 {
   "id": "arxiv",
   "name": "arXiv",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sourceType": "academic",
   "description": "arXiv preprint search",
   "help": {

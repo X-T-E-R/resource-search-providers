@@ -107,7 +107,8 @@ async function fetchDetails(
   const articles = api.xml.getElements(doc, "PubmedArticle");
   const items: ResourceItem[] = [];
 
-  for (const article of articles) {
+  for (let i = 0; i < articles.length; i++) {
+    const article = articles[i];
     const item = parseArticle(api, article);
     if (item) items.push(item);
   }
@@ -134,7 +135,8 @@ function parseArticle(api: ProviderAPI, article: Element): ResourceItem | null {
 
     const authorList = api.xml.getElements(articleEl, "Author");
     const creators: ResourceItem["creators"] = [];
-    for (const authorEl of authorList) {
+    for (let i = 0; i < authorList.length; i++) {
+      const authorEl = authorList[i];
       const lastName = api.xml.getText(authorEl, "LastName");
       const foreName = api.xml.getText(authorEl, "ForeName");
       const collectiveName = api.xml.getText(authorEl, "CollectiveName");
@@ -189,9 +191,10 @@ function parseArticle(api: ProviderAPI, article: Element): ResourceItem | null {
     const articleIdList = api.xml.getElements(article, "ArticleId");
     let doi: string | undefined;
     let pmc: string | undefined;
-    for (const idEl of articleIdList) {
+    for (let i = 0; i < articleIdList.length; i++) {
+      const idEl = articleIdList[i];
       const idType = api.xml.getAttribute(idEl, "IdType");
-      const idValue = idEl.textContent ?? "";
+      const idValue = api.xml.getTextContent(idEl) ?? "";
       if (idType === "doi") doi = idValue;
       if (idType === "pmc") pmc = idValue;
     }

@@ -37,7 +37,7 @@ export function createProvider(api: ProviderAPI) {
         page,
       };
       if (sortField) {
-        params.sortField = `${sortField} DESC`;
+        params.sortField = sortField;
       }
 
       const response = await api.http.get<any>(`${BASE}/documents`, {
@@ -101,11 +101,11 @@ function escapeQuery(value: string): string {
 function mapSortField(sortBy?: string): string | undefined {
   switch (sortBy) {
     case "date":
-      return "PD";
+      return "PY+D";
     case "citations":
-      return "TC";
+      return "TC+D";
     case "relevance":
-      return "relevance";
+      return "RS+D";
     default:
       return undefined;
   }

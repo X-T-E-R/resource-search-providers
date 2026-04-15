@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const packagesDir = path.join(root, "src", "providers", "packages");
 const distDir = path.join(root, "dist");
+const unpublishedProviderIds = new Set(["cqvip"]);
 const repoUrl = process.env.PROVIDER_REPO_URL || "https://github.com/X-T-E-R/resource-search-providers";
 const releaseTag = process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
 const releaseBase = resolveReleaseBase(repoUrl, releaseTag);
@@ -29,12 +30,18 @@ function resolveReleaseBase(input, tag) {
   throw new Error(`Unsupported PROVIDER_REPO_URL: ${input}`);
 }
 
+fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
 const ids = fs
   .readdirSync(packagesDir)
   .filter((entry) => fs.statSync(path.join(packagesDir, entry)).isDirectory())
+  .filter((entry) => !unpublishedProviderIds.has(entry))
   .sort((a, b) => a.localeCompare(b));
+
+for (const id of unpublishedProviderIds) {
+  console.log(`[build-providers] skipped unpublished provider ${id}`);
+}
 
 const registry = { providers: [] };
 

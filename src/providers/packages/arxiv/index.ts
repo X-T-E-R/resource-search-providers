@@ -64,7 +64,8 @@ function parseResponse(api: ProviderAPI, xml: string): ResourceItem[] {
   const entries = api.xml.getElements(doc, "entry");
   const items: ResourceItem[] = [];
 
-  for (const entry of entries) {
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
     const item = parseEntry(api, entry);
     if (item) items.push(item);
   }
@@ -82,10 +83,11 @@ function parseEntry(api: ProviderAPI, entry: Element): ResourceItem | null {
     if (!title) return null;
 
     const authorElements = api.xml.getElements(entry, "author");
-    const creators = authorElements.map((authorEl) => {
-      const fullName = api.xml.getText(authorEl, "name") ?? "";
-      return splitAuthorName(fullName);
-    });
+    const creators: ResourceItem["creators"] = [];
+    for (let i = 0; i < authorElements.length; i++) {
+      const fullName = api.xml.getText(authorElements[i], "name") ?? "";
+      creators.push(splitAuthorName(fullName));
+    }
 
     const summary = (api.xml.getText(entry, "summary") ?? "").replace(/\s+/g, " ").trim();
 
@@ -100,7 +102,8 @@ function parseEntry(api: ProviderAPI, entry: Element): ResourceItem | null {
 
     const categoryElements = api.xml.getElements(entry, "category");
     const categories: string[] = [];
-    for (const cat of categoryElements) {
+    for (let i = 0; i < categoryElements.length; i++) {
+      const cat = categoryElements[i];
       const term = api.xml.getAttribute(cat, "term");
       if (term) categories.push(term);
     }
@@ -108,18 +111,15 @@ function parseEntry(api: ProviderAPI, entry: Element): ResourceItem | null {
     const linkElements = api.xml.getElements(entry, "link");
     let pdfUrl = "";
     let htmlUrl = "";
-    for (const link of linkElements) {
+    for (let i = 0; i < linkElements.length; i++) {
+      const link = linkElements[i];
       const linkTitle = api.xml.getAttribute(link, "title");
       const href = api.xml.getAttribute(link, "href") ?? "";
       if (linkTitle === "pdf") pdfUrl = href;
       if (api.xml.getAttribute(link, "rel") === "alternate") htmlUrl = href;
     }
 
-    const doiEl = entry.getElementsByTagNameNS("http://arxiv.org/schemas/atom", "doi");
-    let doi: string | undefined;
-    if (doiEl.length > 0) {
-      doi = doiEl[0].textContent ?? undefined;
-    }
+    const doi = api.xml.getText(entry, "doi") ?? undefined;
 
     const extraParts: string[] = [];
     extraParts.push(`arXiv ID: ${arxivId}`);
