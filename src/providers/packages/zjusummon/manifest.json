@@ -4,6 +4,34 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "ZJU Summon search",
+  "help": {
+    "summary": "Search ZJU Summon records, supporting author and publication-year filters on Summon metadata.",
+    "summaryZh": "检索浙大 Summon 记录，支持作者和出版年份过滤。",
+    "notes": [
+      "Use academic_search with platform=zjusummon.",
+      "author is appended as an Author:(...) clause in the Summon query.",
+      "year supports a single year or a range and is translated into PublicationDate filters."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=zjusummon。",
+      "author 会追加成 Summon 查询里的 Author:(...) 子句。",
+      "year 支持单年或区间，会转换成 PublicationDate 过滤条件。"
+    ],
+    "examples": [
+      {
+        "title": "Summon metadata search",
+        "titleZh": "Summon 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "zjusummon",
+          "query": "knowledge graph question answering",
+          "author": "Jiawei Han",
+          "year": "2021-2025",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://zju.summon.serialssolutions.com/*"]

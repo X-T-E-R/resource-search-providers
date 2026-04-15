@@ -4,6 +4,33 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "Crossref works search",
+  "help": {
+    "summary": "Search Crossref works metadata, with optional publication-year filtering and high per-source result limits.",
+    "summaryZh": "检索 Crossref 作品元数据，支持出版年份过滤，并且单源结果上限较高。",
+    "notes": [
+      "Use academic_search with platform=crossref.",
+      "year supports a single year or a range and maps to Crossref publication date filters.",
+      "Configuring mailto is recommended for polite access and better API identification."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=crossref。",
+      "year 支持单年或区间，会映射到 Crossref 的出版日期过滤。",
+      "建议配置 mailto，用于更规范地访问 Crossref API 并提供联系信息。"
+    ],
+    "examples": [
+      {
+        "title": "Crossref metadata search",
+        "titleZh": "Crossref 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "crossref",
+          "query": "retrieval augmented generation",
+          "year": "2023-2025",
+          "maxResults": 20
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.crossref.org/*"]

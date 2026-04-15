@@ -4,6 +4,34 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "PubMed / NCBI E-utilities",
+  "help": {
+    "summary": "Search PubMed via NCBI E-utilities, supporting author/year filters and optional API keys for higher throughput.",
+    "summaryZh": "通过 NCBI E-utilities 检索 PubMed，支持作者/年份过滤，并可配置 API Key 以获得更高吞吐。",
+    "notes": [
+      "Use academic_search with platform=pubmed.",
+      "author and year are appended to the PubMed query syntax automatically.",
+      "Configuring apiKey is optional but recommended for higher request limits."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=pubmed。",
+      "author 和 year 会自动拼接到 PubMed 查询语法里。",
+      "apiKey 不是必需，但建议配置，以获得更高请求额度。"
+    ],
+    "examples": [
+      {
+        "title": "PubMed search with filters",
+        "titleZh": "带过滤条件的 PubMed 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "pubmed",
+          "query": "large language model",
+          "author": "Topol",
+          "year": "2024-2025",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://eutils.ncbi.nlm.nih.gov/*"]

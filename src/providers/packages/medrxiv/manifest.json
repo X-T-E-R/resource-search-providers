@@ -4,6 +4,49 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "medRxiv API",
+  "help": {
+    "summary": "Search recent medRxiv preprints, with optional rolling-day windows and category filtering.",
+    "summaryZh": "检索近期 medRxiv 预印本，支持滚动时间窗和学科分类过滤。",
+    "notes": [
+      "Use academic_search with platform=medrxiv.",
+      "extra.days limits the rolling window fetched from the medRxiv API; default is 30.",
+      "extra.category filters by category after retrieval; use query='*' if you mainly want category browsing."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=medrxiv。",
+      "extra.days 控制从 medRxiv API 拉取的滚动时间窗，默认是 30 天。",
+      "extra.category 会在拉取后按分类过滤；如果主要想按分类浏览，可以把 query 设为 '*'."
+    ],
+    "examples": [
+      {
+        "title": "Recent medRxiv search",
+        "titleZh": "近期 medRxiv 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "medrxiv",
+          "query": "clinical decision support",
+          "maxResults": 5,
+          "extra": {
+            "days": 60
+          }
+        }
+      },
+      {
+        "title": "Category filter",
+        "titleZh": "按分类过滤",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "medrxiv",
+          "query": "*",
+          "maxResults": 5,
+          "extra": {
+            "days": 30,
+            "category": "epidemiology"
+          }
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.biorxiv.org/*", "https://www.medrxiv.org/*"]

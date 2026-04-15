@@ -4,6 +4,46 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "arXiv preprint search",
+  "help": {
+    "summary": "Search arXiv preprints via the Atom API, with support for author filtering and configurable sort order.",
+    "summaryZh": "通过 arXiv Atom API 检索预印本，支持作者过滤与排序方向控制。",
+    "notes": [
+      "Use academic_search with platform=arxiv.",
+      "author maps to arXiv's au: query segment.",
+      "extra.sortOrder supports ascending and descending; plugin config can also set the default."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=arxiv。",
+      "author 会映射到 arXiv 的 au: 查询片段。",
+      "extra.sortOrder 支持 ascending 和 descending；也可以在插件配置里设置默认排序方向。"
+    ],
+    "examples": [
+      {
+        "title": "Author-filtered arXiv search",
+        "titleZh": "按作者过滤的 arXiv 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "arxiv",
+          "query": "graph neural network",
+          "author": "Yoshua Bengio",
+          "maxResults": 5
+        }
+      },
+      {
+        "title": "Ascending sort order",
+        "titleZh": "升序排序",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "arxiv",
+          "query": "diffusion model",
+          "maxResults": 5,
+          "extra": {
+            "sortOrder": "ascending"
+          }
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["http://export.arxiv.org/*", "https://export.arxiv.org/*"]

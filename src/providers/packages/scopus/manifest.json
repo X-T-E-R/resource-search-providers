@@ -4,6 +4,34 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "Elsevier Scopus search",
+  "help": {
+    "summary": "Search Elsevier Scopus records, requiring an API key and supporting author/year constraints.",
+    "summaryZh": "检索 Elsevier Scopus 记录，需要 API Key，并支持作者/年份约束。",
+    "notes": [
+      "Use academic_search with platform=scopus.",
+      "apiKey is required; the provider is disabled by default until configured.",
+      "author and year are translated into Scopus TITLE-ABS-KEY / AUTHOR / PUBYEAR expressions."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=scopus。",
+      "必须先配置 apiKey；该源默认是禁用状态，配置后再启用。",
+      "author 和 year 会被转换为 Scopus 的 TITLE-ABS-KEY / AUTHOR / PUBYEAR 检索表达式。"
+    ],
+    "examples": [
+      {
+        "title": "Scopus search",
+        "titleZh": "Scopus 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "scopus",
+          "query": "federated learning healthcare",
+          "author": "Geoffrey Hinton",
+          "year": "2021-2025",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.elsevier.com/*"]

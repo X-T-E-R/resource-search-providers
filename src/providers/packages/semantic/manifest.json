@@ -4,6 +4,38 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "Semantic Scholar Graph API",
+  "help": {
+    "summary": "Search Semantic Scholar papers, supporting year filters and optional fields-of-study constraints.",
+    "summaryZh": "检索 Semantic Scholar 论文，支持年份过滤和可选的学科字段约束。",
+    "notes": [
+      "Use academic_search with platform=semantic.",
+      "year maps directly to Semantic Scholar's year parameter.",
+      "extra.fieldsOfStudy can narrow results to a discipline such as Computer Science or Biology.",
+      "apiKey is optional but can help with quota."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=semantic。",
+      "year 会直接映射到 Semantic Scholar 的 year 参数。",
+      "extra.fieldsOfStudy 可把结果收窄到某个学科，例如 Computer Science 或 Biology。",
+      "apiKey 不是必需，但有助于配额管理。"
+    ],
+    "examples": [
+      {
+        "title": "Field-of-study filter",
+        "titleZh": "按学科过滤",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "semantic",
+          "query": "multimodal reasoning",
+          "year": "2023-2025",
+          "maxResults": 10,
+          "extra": {
+            "fieldsOfStudy": "Computer Science"
+          }
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.semanticscholar.org/*"]

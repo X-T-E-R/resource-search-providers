@@ -4,6 +4,43 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "CQVIP journal search",
+  "help": {
+    "summary": "Search CQVIP journal metadata, supporting year filters and CQVIP field-expression queries.",
+    "summaryZh": "检索维普期刊元数据，支持年份过滤和维普字段检索表达式。",
+    "notes": [
+      "Use academic_search with platform=cqvip.",
+      "year supports a single year or a range such as 2020-2024.",
+      "query can be a plain keyword search or a CQVIP field expression such as T=人工智能 AND A=张三."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=cqvip。",
+      "year 支持单年或区间，例如 2020-2024。",
+      "query 可以是普通关键词，也可以直接写维普字段表达式，例如 T=人工智能 AND A=张三。"
+    ],
+    "examples": [
+      {
+        "title": "Chinese journal search",
+        "titleZh": "中文期刊检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "cqvip",
+          "query": "大模型 知识图谱",
+          "year": "2022-2025",
+          "maxResults": 10
+        }
+      },
+      {
+        "title": "Field-expression query",
+        "titleZh": "字段表达式检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "cqvip",
+          "query": "T=人工智能 AND A=张三",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://qikan.cqvip.com/*"]

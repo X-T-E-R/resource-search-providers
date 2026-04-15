@@ -4,6 +4,41 @@
   "version": "1.0.0",
   "sourceType": "academic",
   "description": "Clarivate WoS Starter API",
+  "help": {
+    "summary": "Search Web of Science via the Clarivate Starter API, supporting API-key auth, author/year filters, and database overrides.",
+    "summaryZh": "通过 Clarivate Starter API 检索 Web of Science，支持 API Key 鉴权、作者/年份过滤和数据库切换。",
+    "notes": [
+      "Use academic_search with platform=wos.",
+      "apiKey is required.",
+      "author and year are translated into AU / PY clauses.",
+      "extra.database can override the configured database, typically WOS or WOK.",
+      "If query already contains WoS field tags such as TS= or AU=, it will be passed through directly."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=wos。",
+      "必须先配置 apiKey。",
+      "author 和 year 会被转换为 AU / PY 子句。",
+      "extra.database 可以覆盖配置中的数据库，常见值是 WOS 或 WOK。",
+      "如果 query 已经包含 TS=、AU= 这类 WoS 字段标签，会直接按原样透传。"
+    ],
+    "examples": [
+      {
+        "title": "WoS search with database override",
+        "titleZh": "带数据库覆盖的 WoS 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "wos",
+          "query": "retrieval augmented generation",
+          "author": "Fei-Fei Li",
+          "year": "2022-2025",
+          "maxResults": 10,
+          "extra": {
+            "database": "WOS"
+          }
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.clarivate.com/*"]
