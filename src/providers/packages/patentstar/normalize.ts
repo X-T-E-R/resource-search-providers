@@ -45,17 +45,76 @@ function splitInventors(value?: string) {
     .map((name) => ({ lastName: name, creatorType: "inventor" }));
 }
 
-function stripXml(xml?: string): string | undefined {
+function decodeXmlEntities(value: string): string {
+  return value
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'");
+}
+
+function stripXml(
+  xml: string | undefined,
+  kind: "claims" | "description",
+): string | undefined {
   if (!xml) return undefined;
-  const text = xml
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return text || undefined;
+
+  let text = xml.replace(/\r\n/g, "\n");
+  text = text
+    .replace(/<\s*br\s*\/?>/gi, "\n")
+    .replace(/<\s*li\b[^>]*>/gi, "\n- ")
+    .replace(
+      /<\s*\/\s*(?:p|div|section|article|li|tr|table|h\d|claim(?:-text)?|paragraph|row|item)\s*>/gi,
+      "\n",
+    )
+    .replace(/<[^>]+>/g, "");
+
+  text = decodeXmlEntities(text);
+  if (kind === "claims") {
+    text = text.replace(/\s+(?=\d+\.)/g, "\n");
+  }
+
+  const lines = text
+    .split("\n")
+    .map((line) => line.replace(/[^\S\r\n]+/g, " ").trim());
+
+  const normalized: string[] = [];
+  let previousBlank = false;
+  for (const line of lines) {
+    if (!line) {
+      if (!previousBlank) {
+        normalized.push("");
+      }
+      previousBlank = true;
+      continue;
+    }
+    normalized.push(line);
+    previousBlank = false;
+  }
+
+  const joined = normalized.join("\n").trim();
+  return joined || undefined;
 }
 
 function joinExtra(parts: Array<string | undefined>): string | undefined {
   const lines = parts.map((part) => part?.trim()).filter(Boolean) as string[];
+  return lines.length > 0 ? lines.join("\n") : undefined;
+}
+
+function replaceExtraLine(extra: string | undefined, prefix: string, value?: string): string | undefined {
+  const nextLine = value?.trim() ? `${prefix}${value.trim()}` : undefined;
+  const lines = (extra ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((line) => !line.startsWith(prefix));
+  if (nextLine) {
+    lines.unshift(nextLine);
+  }
   return lines.length > 0 ? lines.join("\n") : undefined;
 }
 
@@ -93,9 +152,11 @@ export function mapPatentStarSearchItem(raw: PatentStarSearchItem): ResourceItem
 export function buildPatentStarDetail(
   item: ResourceItem,
   input: PatentStarDetailBundleInput,
+  sourceIdOverride?: string,
 ): PatentDetailResult {
-  const claimsText = stripXml(input.claimsXml);
-  const descriptionText = stripXml(input.descriptionXml);
+  const effectiveSourceId = sourceIdOverride?.trim() || item.sourceId;
+  const claimsText = stripXml(input.claimsXml, "claims");
+  const descriptionText = stripXml(input.descriptionXml, "description");
   const legalEntries =
     input.legalStatuses?.map((entry) => ({
       date: formatPatentDate(entry.LegalDate),
@@ -118,9 +179,13 @@ export function buildPatentStarDetail(
   return {
     item: {
       ...item,
+      sourceId: effectiveSourceId,
+      url: effectiveSourceId
+        ? `https://www.patentstar.com.cn/Search/Detail?ANE=${encodeURIComponent(effectiveSourceId)}`
+        : item.url,
       legalStatus: legalEntries[0]?.status || item.legalStatus,
       references: input.pdfUrls?.[0] || input.imageUrls?.[0] ? item.references : item.references,
-      extra: mergedExtra,
+      extra: replaceExtraLine(mergedExtra, "PatentStar ANE: ", effectiveSourceId),
     },
     detail: {
       legalStatus: {

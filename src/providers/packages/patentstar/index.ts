@@ -128,8 +128,31 @@ function buildDetailHeaders(sourceId: string) {
   };
 }
 
+function isAuthenticationMessage(message: string): boolean {
+  return (
+    message.includes("401") ||
+    message.includes("402") ||
+    message.includes("请登录") ||
+    message.toLowerCase().includes("login")
+  );
+}
+
+function assertDetailResponse(
+  response: { data?: { Ret?: number; Msg?: string; Data?: unknown } },
+) {
+  if (response.data?.Ret === 200) return;
+  const msg = String(response.data?.Msg || "");
+  if (isAuthenticationMessage(msg)) {
+    throw new Error(msg || "PatentStar authentication required");
+  }
+}
+
 export function createProvider(api: ProviderAPI) {
   let authenticated = false;
+
+  function isAuthenticationError(message: string): boolean {
+    return isAuthenticationMessage(message);
+  }
 
   async function login(force = false): Promise<void> {
     if (authenticated && !force) return;
@@ -160,19 +183,18 @@ export function createProvider(api: ProviderAPI) {
   }
 
   async function withRelogin<T>(fn: () => Promise<T>): Promise<T> {
-    await login(false);
     try {
-      return await fn();
+      const result = await fn();
+      authenticated = true;
+      return result;
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      if (
-        msg.includes("401") ||
-        msg.includes("402") ||
-        msg.includes("请登录")
-      ) {
+      if (isAuthenticationError(msg)) {
         authenticated = false;
         await login(true);
-        return fn();
+        const result = await fn();
+        authenticated = true;
+        return result;
       }
       throw error;
     }
@@ -228,6 +250,12 @@ export function createProvider(api: ProviderAPI) {
           withCredentials: true,
         }),
       ]);
+
+    assertDetailResponse(flztResp);
+    assertDetailResponse(pdfResp);
+    assertDetailResponse(claimsResp);
+    assertDetailResponse(descriptionResp);
+    assertDetailResponse(imageResp);
 
     return {
       legalStatuses: normalizeArray(flztResp.data?.Data),
@@ -342,7 +370,7 @@ export function createProvider(api: ProviderAPI) {
         if (!include.has("pdf")) bundle.pdfUrls = [];
         if (!include.has("images")) bundle.imageUrls = [];
 
-        return buildPatentStarDetail(item, bundle);
+        return buildPatentStarDetail(item, bundle, sourceId);
       });
     },
   };
