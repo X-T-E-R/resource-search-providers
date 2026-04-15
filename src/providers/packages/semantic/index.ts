@@ -1,5 +1,9 @@
 import type { ProviderAPI } from "../../_sdk/types";
-import type { ResourceItem, SearchOptions, SearchResult } from "../../../models/types";
+import type {
+  ResourceItem,
+  SearchOptions,
+  SearchResult,
+} from "../../../models/types";
 
 const BASE = "https://api.semanticscholar.org/graph/v1";
 const FIELDS =
@@ -7,14 +11,17 @@ const FIELDS =
 
 export function createProvider(api: ProviderAPI) {
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       const startTime = Date.now();
       const maxResults = Math.min(options?.maxResults ?? 10, 100);
       const page = options?.page ?? 1;
 
       await api.rateLimit.acquire();
 
-      const apiKey = api.getGlobalPref("api.semanticScholar.key");
+      const apiKey = api.config.getString("apiKey");
       const headers: Record<string, string> = {};
       if (apiKey) headers["x-api-key"] = apiKey;
 
@@ -26,9 +33,13 @@ export function createProvider(api: ProviderAPI) {
       };
 
       if (options?.year) params.year = options.year;
-      if (options?.extra?.fieldsOfStudy) params.fieldsOfStudy = options.extra.fieldsOfStudy;
+      if (options?.extra?.fieldsOfStudy)
+        params.fieldsOfStudy = options.extra.fieldsOfStudy;
 
-      const response = await api.http.get<any>(`${BASE}/paper/search`, { params, headers });
+      const response = await api.http.get<any>(`${BASE}/paper/search`, {
+        params,
+        headers,
+      });
       const data: any[] = response.data?.data ?? [];
       const total: number = response.data?.total ?? data.length;
 
@@ -57,7 +68,8 @@ function parseItem(raw: any): ResourceItem | null {
     const authors = (raw.authors ?? []).map((a: any) => {
       const name: string = a.name ?? "";
       const parts = name.trim().split(/\s+/);
-      if (parts.length <= 1) return { lastName: name.trim(), creatorType: "author" };
+      if (parts.length <= 1)
+        return { lastName: name.trim(), creatorType: "author" };
       const lastName = parts.pop()!;
       return { firstName: parts.join(" "), lastName, creatorType: "author" };
     });
@@ -76,8 +88,10 @@ function parseItem(raw: any): ResourceItem | null {
     extraParts.push(`S2 ID: ${raw.paperId}`);
     if (raw.isOpenAccess) extraParts.push("Open Access: Yes");
     if (citationCount > 0) extraParts.push(`Citations: ${citationCount}`);
-    if (raw.fieldsOfStudy?.length) extraParts.push(`Fields: ${raw.fieldsOfStudy.join(", ")}`);
-    if (raw.openAccessPdf?.url) extraParts.push(`PDF: ${raw.openAccessPdf.url}`);
+    if (raw.fieldsOfStudy?.length)
+      extraParts.push(`Fields: ${raw.fieldsOfStudy.join(", ")}`);
+    if (raw.openAccessPdf?.url)
+      extraParts.push(`PDF: ${raw.openAccessPdf.url}`);
 
     return {
       itemType: "journalArticle",

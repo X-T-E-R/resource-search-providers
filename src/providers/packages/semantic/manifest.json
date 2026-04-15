@@ -1,7 +1,7 @@
 {
   "id": "semantic",
   "name": "Semantic Scholar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "academic",
   "description": "Semantic Scholar Graph API",
   "help": {
@@ -40,9 +40,16 @@
   "permissions": {
     "urls": ["https://api.semanticscholar.org/*"]
   },
-  "allowedGlobalPrefs": ["api.semanticScholar.key"],
   "configSchema": {
-    "enabled": { "type": "boolean", "default": true }
+    "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "API Key",
+      "labelZh": "API 密钥",
+      "secret": true
+    }
   },
+  "maxResultsLimit": 100,
   "rateLimitPerMinute": 60
 }

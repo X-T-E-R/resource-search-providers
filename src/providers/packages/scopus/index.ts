@@ -1,13 +1,20 @@
 import type { ProviderAPI } from "../../_sdk/types";
-import type { ResourceItem, SearchOptions, SearchResult } from "../../../models/types";
+import type {
+  ResourceItem,
+  SearchOptions,
+  SearchResult,
+} from "../../../models/types";
 
 const BASE = "https://api.elsevier.com";
 
 export function createProvider(api: ProviderAPI) {
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       const startTime = Date.now();
-      const apiKey = api.getGlobalPref("api.elsevier.key");
+      const apiKey = api.config.getString("apiKey");
       if (!apiKey) {
         throw new Error("Elsevier API key required for Scopus");
       }
@@ -40,15 +47,18 @@ export function createProvider(api: ProviderAPI) {
         Accept: "application/json",
       };
 
-      const response = await api.http.get<any>(`${BASE}/content/search/scopus`, {
-        params: {
-          query: searchQuery,
-          count: maxResults,
-          start: (page - 1) * maxResults,
-          sort: sortMapping[options?.sortBy ?? "relevance"] ?? "relevancy",
+      const response = await api.http.get<any>(
+        `${BASE}/content/search/scopus`,
+        {
+          params: {
+            query: searchQuery,
+            count: maxResults,
+            start: (page - 1) * maxResults,
+            sort: sortMapping[options?.sortBy ?? "relevance"] ?? "relevancy",
+          },
+          headers,
         },
-        headers,
-      });
+      );
 
       const entries: any[] = response.data["search-results"]?.entry ?? [];
       const total = parseInt(
@@ -109,7 +119,9 @@ function parseEntry(entry: any): ResourceItem | null {
       abstractNote: entry["dc:description"] || undefined,
       date: coverDate || undefined,
       DOI: doi || undefined,
-      url: doi ? `https://doi.org/${doi}` : (entry.link?.[0]?.["@href"] ?? undefined),
+      url: doi
+        ? `https://doi.org/${doi}`
+        : (entry.link?.[0]?.["@href"] ?? undefined),
       publicationTitle: entry["prism:publicationName"] ?? undefined,
       volume: entry["prism:volume"] ?? undefined,
       issue: entry["prism:issueIdentifier"] ?? undefined,

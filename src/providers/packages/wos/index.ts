@@ -1,15 +1,22 @@
 import type { ProviderAPI } from "../../_sdk/types";
-import type { ResourceItem, SearchOptions, SearchResult } from "../../../models/types";
+import type {
+  ResourceItem,
+  SearchOptions,
+  SearchResult,
+} from "../../../models/types";
 
 const BASE = "https://api.clarivate.com/apis/wos-starter/v2";
 
 export function createProvider(api: ProviderAPI) {
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       const startTime = Date.now();
-      const key = api.getGlobalPref("api.wos.key");
+      const key = api.config.getString("apiKey");
       if (!key) {
-        throw new Error("Web of Science API key required (api.wos.key)");
+        throw new Error("Web of Science API key required");
       }
 
       const maxResults = Math.min(options?.maxResults ?? 25, 50);
@@ -20,7 +27,8 @@ export function createProvider(api: ProviderAPI) {
       const q = buildQuery(query, options);
       const sortField = mapSortField(options?.sortBy ?? "citations");
       const database =
-        (options?.extra?.database as string) || api.config.getString("database", "WOS");
+        (options?.extra?.database as string) ||
+        api.config.getString("database", "WOS");
 
       const params: Record<string, unknown> = {
         q,
@@ -153,7 +161,11 @@ function splitAuthorName(displayName: string): {
   if (commaIdx > 0) {
     const lastName = displayName.substring(0, commaIdx).trim();
     const firstName = displayName.substring(commaIdx + 1).trim();
-    return { firstName: firstName || undefined, lastName, creatorType: "author" };
+    return {
+      firstName: firstName || undefined,
+      lastName,
+      creatorType: "author",
+    };
   }
   const parts = displayName.trim().split(/\s+/);
   if (parts.length <= 1) {

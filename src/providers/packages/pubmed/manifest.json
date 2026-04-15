@@ -1,7 +1,7 @@
 {
   "id": "pubmed",
   "name": "PubMed",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "academic",
   "description": "PubMed / NCBI E-utilities",
   "help": {
@@ -36,9 +36,16 @@
   "permissions": {
     "urls": ["https://eutils.ncbi.nlm.nih.gov/*"]
   },
-  "allowedGlobalPrefs": ["api.pubmed.key"],
   "configSchema": {
-    "enabled": { "type": "boolean", "default": true }
+    "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "API Key",
+      "labelZh": "API 密钥",
+      "secret": true
+    }
   },
+  "maxResultsLimit": 100,
   "rateLimitPerMinute": 180
 }

@@ -24,7 +24,10 @@ const IMAGE_URL = `${BASE_URL}/WebService/GetWGIMG`;
 
 function toFormBody(values: Record<string, string>): string {
   return Object.entries(values)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .map(
+      ([key, value]) =>
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
+    )
     .join("&");
 }
 
@@ -55,6 +58,58 @@ function normalizeArray<T>(value: unknown): T[] {
 function buildQuery(query: string): string {
   const trimmed = query.trim();
   return trimmed.startsWith("F ") ? trimmed : `F XX ${trimmed}/YY`;
+}
+
+function resolvePatentType(value: unknown): string {
+  switch (String(value ?? "").trim()) {
+    case "invention":
+      return "1;8";
+    case "utility_model":
+      return "2;9";
+    case "design":
+      return "3;6";
+    default:
+      return "";
+  }
+}
+
+function resolveLegalStatus(value: unknown): string {
+  switch (String(value ?? "").trim()) {
+    case "valid":
+      return "1";
+    case "invalid":
+      return "2";
+    case "pending":
+      return "3";
+    default:
+      return "";
+  }
+}
+
+function resolveDatabase(value: unknown): string {
+  return String(value ?? "").trim() === "WD" ? "WD" : "CN";
+}
+
+function resolveSortField(value: unknown, fallback: string): string {
+  switch (String(value ?? "").trim()) {
+    case "publicationDate":
+      return "PD";
+    case "applicationDate":
+      return "AD";
+    default:
+      return fallback;
+  }
+}
+
+function resolveSortOrder(value: unknown, fallback: string): string {
+  switch (String(value ?? "").trim()) {
+    case "asc":
+      return "ASC";
+    case "desc":
+      return "DESC";
+    default:
+      return fallback;
+  }
 }
 
 function buildSearchHeaders() {
@@ -110,7 +165,11 @@ export function createProvider(api: ProviderAPI) {
       return await fn();
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes("401") || msg.includes("402")) {
+      if (
+        msg.includes("401") ||
+        msg.includes("402") ||
+        msg.includes("请登录")
+      ) {
         authenticated = false;
         await login(true);
         return fn();
@@ -119,12 +178,17 @@ export function createProvider(api: ProviderAPI) {
     }
   }
 
-  async function fetchCorePatent(sourceId: string): Promise<PatentStarSearchItem> {
+  async function fetchCorePatent(
+    sourceId: string,
+  ): Promise<PatentStarSearchItem> {
     const response = await api.http.post<any>(
       DETAIL_URL,
-      { IDE: sourceId },
+      toFormBody({ IDE: sourceId }),
       {
-        headers: buildDetailHeaders(sourceId),
+        headers: {
+          ...buildDetailHeaders(sourceId),
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        },
         withCredentials: true,
       },
     );
@@ -134,47 +198,96 @@ export function createProvider(api: ProviderAPI) {
     return response.data.Data.Patent as PatentStarSearchItem;
   }
 
-  async function fetchDetailBundle(sourceId: string): Promise<PatentStarDetailBundleInput> {
-    const headers = buildDetailHeaders(sourceId);
-    const [flztResp, pdfResp, claimsResp, descriptionResp, imageResp] = await Promise.all([
-      api.http.post<any>(FLZT_URL, { ANE: sourceId }, { headers, withCredentials: true }),
-      api.http.post<any>(PDF_URL, { ANE: sourceId }, { headers, withCredentials: true }),
-      api.http.post<any>(CLAIMS_URL, { ANE: sourceId }, { headers, withCredentials: true }),
-      api.http.post<any>(DESCRIPTION_URL, { ANE: sourceId }, { headers, withCredentials: true }),
-      api.http.post<any>(IMAGE_URL, { ANE: sourceId }, { headers, withCredentials: true }),
-    ]);
+  async function fetchDetailBundle(
+    sourceId: string,
+  ): Promise<PatentStarDetailBundleInput> {
+    const headers = {
+      ...buildDetailHeaders(sourceId),
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    };
+    const [flztResp, pdfResp, claimsResp, descriptionResp, imageResp] =
+      await Promise.all([
+        api.http.post<any>(FLZT_URL, toFormBody({ ANE: sourceId }), {
+          headers,
+          withCredentials: true,
+        }),
+        api.http.post<any>(PDF_URL, toFormBody({ ANE: sourceId }), {
+          headers,
+          withCredentials: true,
+        }),
+        api.http.post<any>(CLAIMS_URL, toFormBody({ ANE: sourceId }), {
+          headers,
+          withCredentials: true,
+        }),
+        api.http.post<any>(DESCRIPTION_URL, toFormBody({ ANE: sourceId }), {
+          headers,
+          withCredentials: true,
+        }),
+        api.http.post<any>(IMAGE_URL, toFormBody({ ANE: sourceId }), {
+          headers,
+          withCredentials: true,
+        }),
+      ]);
 
     return {
       legalStatuses: normalizeArray(flztResp.data?.Data),
-      claimsXml: typeof claimsResp.data?.Data === "string" ? claimsResp.data.Data : "",
+      claimsXml:
+        typeof claimsResp.data?.Data === "string" ? claimsResp.data.Data : "",
       descriptionXml:
-        typeof descriptionResp.data?.Data === "string" ? descriptionResp.data.Data : "",
+        typeof descriptionResp.data?.Data === "string"
+          ? descriptionResp.data.Data
+          : "",
       pdfUrls: normalizeArray<string>(pdfResp.data?.Data),
       imageUrls: normalizeArray<string>(imageResp.data?.Data),
     };
   }
 
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       return withRelogin(async () => {
         await api.rateLimit.acquire();
         const page = options?.page ?? 1;
-        const maxResults = Math.min(Math.max(options?.maxResults ?? 10, 1), 100);
+        const maxResults = Math.min(
+          Math.max(options?.maxResults ?? 10, 1),
+          100,
+        );
+        const extra = options?.extra ?? {};
+        const rawQuery =
+          typeof extra.rawQuery === "string" && extra.rawQuery.trim()
+            ? extra.rawQuery.trim()
+            : query;
+        const sortField = resolveSortField(
+          extra.sortField,
+          options?.sortBy === "date" ? "PD" : "AD",
+        );
+        const sortOrder = resolveSortOrder(extra.sortOrder, "DESC");
+        const filter = {
+          CO: "",
+          PT: resolvePatentType(extra.patentType),
+          LG: resolveLegalStatus(extra.legalStatus),
+        };
         const response = await api.http.post<any>(
           SEARCH_URL,
-          {
-            CurrentQuery: buildQuery(query),
-            OrderBy: "AD",
-            OrderByType: "DESC",
+          toFormBody({
+            CurrentQuery: buildQuery(rawQuery),
+            OrderBy: sortField,
+            OrderByType: sortOrder,
             PageNum: String(page),
-            DBType: "CN",
+            DBType: resolveDatabase(extra.database),
             RowCount: String(maxResults),
-            Filter: JSON.stringify({ CO: "", PT: "", LG: "" }),
+            Filter: JSON.stringify(filter),
             SecSearch: "",
             IdList: "",
-          },
+          }),
           {
-            headers: buildSearchHeaders(),
+            headers: {
+              ...buildSearchHeaders(),
+              "Content-Type":
+                "application/x-www-form-urlencoded; charset=UTF-8",
+            },
             withCredentials: true,
           },
         );
@@ -183,9 +296,13 @@ export function createProvider(api: ProviderAPI) {
           throw new Error(response.data?.Msg || "PatentStar search failed");
         }
 
-        const rawItems = (response.data?.Data?.List ?? []) as PatentStarSearchItem[];
+        const rawItems = (response.data?.Data?.List ??
+          []) as PatentStarSearchItem[];
         const items = rawItems.map((item) => mapPatentStarSearchItem(item));
-        const totalResults = normalizeCount(response.data?.Data?.HitCount, items.length);
+        const totalResults = normalizeCount(
+          response.data?.Data?.HitCount,
+          items.length,
+        );
 
         return {
           platform: "patentstar",
@@ -211,8 +328,14 @@ export function createProvider(api: ProviderAPI) {
             ? (options.include as string[])
             : ["core", "legalStatus", "claims", "description", "pdf", "images"],
         );
-
-        const bundle = await fetchDetailBundle(sourceId);
+        const needsBundle = [
+          "legalStatus",
+          "claims",
+          "description",
+          "pdf",
+          "images",
+        ].some((key) => include.has(key));
+        const bundle = needsBundle ? await fetchDetailBundle(sourceId) : {};
         if (!include.has("legalStatus")) bundle.legalStatuses = [];
         if (!include.has("claims")) bundle.claimsXml = "";
         if (!include.has("description")) bundle.descriptionXml = "";

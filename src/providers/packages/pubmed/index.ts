@@ -1,11 +1,18 @@
 import type { ProviderAPI } from "../../_sdk/types";
-import type { ResourceItem, SearchOptions, SearchResult } from "../../../models/types";
+import type {
+  ResourceItem,
+  SearchOptions,
+  SearchResult,
+} from "../../../models/types";
 
 const BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
 export function createProvider(api: ProviderAPI) {
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       const startTime = Date.now();
       const maxResults = options?.maxResults ?? 10;
 
@@ -52,13 +59,15 @@ async function searchPMIDs(
   await api.rateLimit.acquire();
 
   const searchQuery = buildSearchQuery(query, options);
-  const apiKey = api.getGlobalPref("api.pubmed.key");
+  const apiKey = api.config.getString("apiKey");
 
   const params: Record<string, unknown> = {
     db: "pubmed",
     term: searchQuery,
     retmax: maxResults.toString(),
-    retstart: options?.page ? ((options.page - 1) * maxResults).toString() : "0",
+    retstart: options?.page
+      ? ((options.page - 1) * maxResults).toString()
+      : "0",
     retmode: "xml",
     sort: mapSortField(options?.sortBy),
   };
@@ -67,15 +76,20 @@ async function searchPMIDs(
     params.api_key = apiKey;
   }
 
-  const response = await api.http.get<string>(`${BASE}/esearch.fcgi`, { params });
+  const response = await api.http.get<string>(`${BASE}/esearch.fcgi`, {
+    params,
+  });
   const doc = api.xml.parse(response.data);
   return api.xml.getTextAll(doc, "Id");
 }
 
-async function fetchDetails(api: ProviderAPI, pmids: string[]): Promise<ResourceItem[]> {
+async function fetchDetails(
+  api: ProviderAPI,
+  pmids: string[],
+): Promise<ResourceItem[]> {
   await api.rateLimit.acquire();
 
-  const apiKey = api.getGlobalPref("api.pubmed.key");
+  const apiKey = api.config.getString("apiKey");
   const params: Record<string, unknown> = {
     db: "pubmed",
     id: pmids.join(","),
@@ -85,7 +99,9 @@ async function fetchDetails(api: ProviderAPI, pmids: string[]): Promise<Resource
     params.api_key = apiKey;
   }
 
-  const response = await api.http.get<string>(`${BASE}/efetch.fcgi`, { params });
+  const response = await api.http.get<string>(`${BASE}/efetch.fcgi`, {
+    params,
+  });
   const doc = api.xml.parse(response.data);
 
   const articles = api.xml.getElements(doc, "PubmedArticle");
@@ -108,7 +124,10 @@ function parseArticle(api: ProviderAPI, article: Element): ResourceItem | null {
     if (!articleEl) return null;
 
     const pmid = api.xml.getText(medlineCitation, "PMID") ?? "";
-    const title = (api.xml.getText(articleEl, "ArticleTitle") ?? "").replace(/\.$/, "");
+    const title = (api.xml.getText(articleEl, "ArticleTitle") ?? "").replace(
+      /\.$/,
+      "",
+    );
 
     const abstractTexts = api.xml.getTextAll(articleEl, "AbstractText");
     const abstractNote = abstractTexts.join(" ").trim() || undefined;
@@ -142,9 +161,13 @@ function parseArticle(api: ProviderAPI, article: Element): ResourceItem | null {
     const volume = journalIssue
       ? (api.xml.getText(journalIssue, "Volume") ?? undefined)
       : undefined;
-    const issue = journalIssue ? (api.xml.getText(journalIssue, "Issue") ?? undefined) : undefined;
+    const issue = journalIssue
+      ? (api.xml.getText(journalIssue, "Issue") ?? undefined)
+      : undefined;
 
-    const pubDate = journalIssue ? api.xml.getElements(journalIssue, "PubDate")[0] : null;
+    const pubDate = journalIssue
+      ? api.xml.getElements(journalIssue, "PubDate")[0]
+      : null;
     const year = pubDate ? api.xml.getText(pubDate, "Year") : null;
     const month = pubDate ? api.xml.getText(pubDate, "Month") : null;
     const day = pubDate ? api.xml.getText(pubDate, "Day") : null;

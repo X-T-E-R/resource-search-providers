@@ -1,12 +1,70 @@
 {
   "id": "patentstar",
   "name": "PatentStar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "patent",
   "description": "PatentStar patent search and detail lookup",
+  "help": {
+    "summary": "Supports PatentStar simple search, expert/raw query syntax, patent type filters, legal status filters, and detail retrieval.",
+    "summaryZh": "支持 PatentStar 普通检索、专家/raw 检索语法、专利类型筛选、法律状态筛选与详情获取。",
+    "notes": [
+      "Use query for normal keyword search. Use rawQuery or queryMode=expert to pass PatentStar expert syntax directly.",
+      "patentType supports invention, utility_model, design.",
+      "legalStatus supports valid, invalid, pending.",
+      "database supports CN (China) and WD (world patents)."
+    ],
+    "notesZh": [
+      "普通关键词检索用 query；若要直接写 PatentStar 专家检索式，请传 rawQuery 或让 queryMode=expert。",
+      "patentType 支持 invention、utility_model、design。",
+      "legalStatus 支持 valid、invalid、pending。",
+      "database 支持 CN（中国专利）与 WD（世界专利）。"
+    ],
+    "examples": [
+      {
+        "title": "Patent type filter",
+        "titleZh": "按专利类型筛选",
+        "description": "Search only invention patents.",
+        "descriptionZh": "只检索发明专利。",
+        "tool": "patent_search",
+        "arguments": {
+          "platform": "patentstar",
+          "query": "石墨烯传感器",
+          "patentType": "invention",
+          "maxResults": 5
+        }
+      },
+      {
+        "title": "Expert query",
+        "titleZh": "专家检索",
+        "description": "Use PatentStar expert syntax directly.",
+        "descriptionZh": "直接使用 PatentStar 专家检索式。",
+        "tool": "patent_search",
+        "arguments": {
+          "platform": "patentstar",
+          "rawQuery": "F TI 石墨烯自支撑膜传感器",
+          "maxResults": 5
+        }
+      },
+      {
+        "title": "Detail lookup",
+        "titleZh": "详情查询",
+        "description": "Fetch core plus legal status and claims for a known ANE/sourceId.",
+        "descriptionZh": "按已知 ANE/sourceId 拉取核心信息、法律状态与权利要求。",
+        "tool": "patent_detail",
+        "arguments": {
+          "platform": "patentstar",
+          "sourceId": "示例ANE",
+          "include": ["core", "legalStatus", "claims"]
+        }
+      }
+    ]
+  },
   "minPluginVersion": "0.1.0",
   "permissions": {
-    "urls": ["https://www.patentstar.com.cn/*", "https://bns.patentstar.com.cn/*"]
+    "urls": [
+      "https://www.patentstar.com.cn/*",
+      "https://bns.patentstar.com.cn/*"
+    ]
   },
   "configSchema": {
     "enabled": { "type": "boolean", "default": true },
@@ -24,6 +82,7 @@
       "secret": true
     }
   },
+  "maxResultsLimit": 100,
   "rateLimitPerMinute": 30,
   "searchTimeoutMs": 60000
 }

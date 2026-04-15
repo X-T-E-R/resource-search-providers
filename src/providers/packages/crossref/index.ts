@@ -1,15 +1,25 @@
 import type { ProviderAPI } from "../../_sdk/types";
-import type { ResourceItem, SearchOptions, SearchResult } from "../../../models/types";
+import type {
+  ResourceItem,
+  SearchOptions,
+  SearchResult,
+} from "../../../models/types";
 import { parseCrossrefItem } from "../../shared/crossrefParse";
 
 const WORKS = "https://api.crossref.org/works";
 
 export function createProvider(api: ProviderAPI) {
   return {
-    async search(query: string, options?: SearchOptions): Promise<SearchResult> {
+    async search(
+      query: string,
+      options?: SearchOptions,
+    ): Promise<SearchResult> {
       const startTime = Date.now();
       const maxResults = Math.min(options?.maxResults ?? 10, 1000);
-      const mailto = api.getGlobalPref("api.crossref.mailto", "paper-search-mcp@example.com");
+      const mailto = api.config.getString(
+        "mailto",
+        "paper-search-mcp@example.com",
+      );
 
       const params: Record<string, unknown> = {
         query,

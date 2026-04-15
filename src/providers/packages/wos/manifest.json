@@ -1,7 +1,7 @@
 {
   "id": "wos",
   "name": "Web of Science",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "academic",
   "description": "Clarivate WoS Starter API",
   "help": {
@@ -43,9 +43,15 @@
   "permissions": {
     "urls": ["https://api.clarivate.com/*"]
   },
-  "allowedGlobalPrefs": ["api.wos.key"],
   "configSchema": {
     "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "API Key",
+      "labelZh": "API 密钥",
+      "secret": true
+    },
     "database": {
       "type": "string",
       "default": "WOS",
@@ -55,5 +61,6 @@
       "advanced": true
     }
   },
+  "maxResultsLimit": 50,
   "rateLimitPerMinute": 300
 }

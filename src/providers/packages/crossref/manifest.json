@@ -1,7 +1,7 @@
 {
   "id": "crossref",
   "name": "Crossref",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "academic",
   "description": "Crossref works search",
   "help": {
@@ -35,9 +35,16 @@
   "permissions": {
     "urls": ["https://api.crossref.org/*"]
   },
-  "allowedGlobalPrefs": ["api.crossref.mailto"],
   "configSchema": {
-    "enabled": { "type": "boolean", "default": true }
+    "enabled": { "type": "boolean", "default": true },
+    "mailto": {
+      "type": "string",
+      "default": "",
+      "label": "Contact Email",
+      "labelZh": "联系邮箱",
+      "placeholder": "you@example.com"
+    }
   },
+  "maxResultsLimit": 1000,
   "rateLimitPerMinute": 120
 }

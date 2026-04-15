@@ -1,7 +1,7 @@
 {
   "id": "scopus",
   "name": "Scopus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sourceType": "academic",
   "description": "Elsevier Scopus search",
   "help": {
@@ -36,9 +36,16 @@
   "permissions": {
     "urls": ["https://api.elsevier.com/*"]
   },
-  "allowedGlobalPrefs": ["api.elsevier.key"],
   "configSchema": {
-    "enabled": { "type": "boolean", "default": false }
+    "enabled": { "type": "boolean", "default": false },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "API Key",
+      "labelZh": "API 密钥",
+      "secret": true
+    }
   },
+  "maxResultsLimit": 25,
   "rateLimitPerMinute": 180
 }
