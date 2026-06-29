@@ -1,0 +1,9 @@
+system:
+  project: paper-search
+  name: resource-search-providers
+  version: 0.1.0
+  status: active
+  vcs: independent-git
+  vcs_ref: "main"
+  supersedes: []
+contract_managed_by: metasystem
