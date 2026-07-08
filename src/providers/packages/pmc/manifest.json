@@ -1,0 +1,66 @@
+{
+  "id": "pmc",
+  "name": "PubMed Central",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "PubMed Central via NCBI E-utilities",
+  "help": {
+    "summary": "Search PubMed Central full-text archive via NCBI E-utilities (db=pmc), with optional API key and contact email for higher throughput and polite access.",
+    "summaryZh": "通过 NCBI E-utilities（db=pmc）检索 PubMed Central 全文库，可配置 API Key 与联系邮箱以提高配额并规范访问。",
+    "notes": [
+      "Use academic_search with platform=pmc.",
+      "author and year are appended to the PMC Entrez query syntax automatically.",
+      "Results include PMCID, PMID, and DOI when available; PMC article and PDF URLs are metadata only for acquire.",
+      "Configuring apiKey and email is optional but recommended (NCBI rate limits and identification)."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=pmc。",
+      "author 与 year 会自动拼接到 PMC Entrez 查询语法中。",
+      "结果在可用时包含 PMCID、PMID 与 DOI；PMC 文章页与 PDF 链接仅作为元数据供 acquire 使用。",
+      "apiKey 与 email 非必需，但建议配置（NCBI 限速与身份标识）。"
+    ],
+    "examples": [
+      {
+        "title": "PMC full-text search",
+        "titleZh": "PMC 全文检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "pmc",
+          "query": "CRISPR diagnostics",
+          "year": "2024-2026",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://eutils.ncbi.nlm.nih.gov/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "NCBI API Key",
+      "labelZh": "NCBI API 密钥",
+      "secret": true
+    },
+    "email": {
+      "type": "string",
+      "default": "",
+      "label": "Contact Email",
+      "labelZh": "联系邮箱",
+      "placeholder": "you@example.com"
+    },
+    "tool": {
+      "type": "string",
+      "default": "paper-search-pmc",
+      "label": "Tool Name",
+      "labelZh": "工具名称",
+      "placeholder": "paper-search-pmc"
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 180
+}
