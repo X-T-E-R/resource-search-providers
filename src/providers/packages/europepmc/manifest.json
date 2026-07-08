@@ -1,0 +1,46 @@
+{
+  "id": "europepmc",
+  "name": "Europe PMC",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "Europe PMC REST search",
+  "help": {
+    "summary": "Search Europe PMC literature and open-access full text via the REST API, with fielded query syntax for authors and publication years.",
+    "summaryZh": "通过 Europe PMC REST API 检索文献与开放全文，支持作者、出版年等字段限定查询语法。",
+    "notes": [
+      "Use academic_search with platform=europepmc.",
+      "author maps to AUTH:\"...\" and year maps to PUB_YEAR (single year or range) in the Europe PMC query.",
+      "resultType=core returns rich metadata including isOpenAccess and fullTextUrlList.",
+      "Full-text and PDF URLs are exposed in item metadata (extra) only; no byte download in this provider."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=europepmc。",
+      "author 映射为 AUTH:\"...\"，year 映射为 PUB_YEAR（单年或区间）。",
+      "resultType=core 返回 isOpenAccess、fullTextUrlList 等完整元数据。",
+      "全文与 PDF 链接仅作为条目元数据（extra）暴露；本 provider 不下载文件。"
+    ],
+    "examples": [
+      {
+        "title": "Europe PMC search with filters",
+        "titleZh": "Europe PMC 带过滤检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "europepmc",
+          "query": "machine learning diagnostics",
+          "author": "Pedregosa",
+          "year": "2012",
+          "maxResults": 15
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://www.ebi.ac.uk/europepmc/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": true }
+  },
+  "maxResultsLimit": 1000,
+  "rateLimitPerMinute": 300
+}
