@@ -35,6 +35,11 @@ jobs:
       - name: Build provider assets
         run: npm run build
 
+      - name: Verify registry matches manifests
+        run: |
+          npm run verify
+          git diff --exit-code registry.json
+
       - name: Ensure mutable release exists
         shell: bash
         run: |

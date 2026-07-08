@@ -6,7 +6,8 @@
   "description": "External academic provider packages for Zotero Resource Search MCP",
   "scripts": {
     "build": "node scripts/build-providers.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "verify": "node scripts/verify-registry.mjs"
   },
   "license": "MIT",
   "devDependencies": {
