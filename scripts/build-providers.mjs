@@ -9,6 +9,12 @@ const root = path.join(__dirname, "..");
 const packagesDir = path.join(root, "src", "providers", "packages");
 const distDir = path.join(root, "dist");
 const unpublishedProviderIds = new Set(["cqvip"]);
+// cqvip stays unpublished until ADR-0004 re-listing criteria are met (WAF/session fix,
+// typed session failures, selector verification, rate limits). Remove an id from this set
+// only after live validation and offline probe coverage pass.
+// cqvip stays unpublished until ADR-0004 re-listing criteria are met (WAF/session fix,
+// typed errors, live stability, selector fixtures). Remove id from this set only after
+// those checks pass and offline probe coverage exists.
 const repoUrl = process.env.PROVIDER_REPO_URL || "https://github.com/X-T-E-R/resource-search-providers";
 const releaseTag = process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
 const releaseBase = resolveReleaseBase(repoUrl, releaseTag);

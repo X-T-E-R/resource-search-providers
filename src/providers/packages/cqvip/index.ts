@@ -118,10 +118,13 @@ export function createProvider(api: ProviderAPI) {
       };
 
       try {
-        try {
-          await api.http.get(`${BASE}/Qikan/Search/Advance`, { headers: defaultHeaders });
-        } catch {
-          /* session init */
+        const sessionResponse = await api.http.get(`${BASE}/Qikan/Search/Advance`, {
+          headers: defaultHeaders,
+        });
+        if (sessionResponse.status >= 400) {
+          throw new Error(
+            `CQVIP session initialization failed with HTTP ${sessionResponse.status}`,
+          );
         }
 
         const body = `searchParamModel=${encodeURIComponent(JSON.stringify(searchParams))}`;
@@ -153,8 +156,12 @@ export function createProvider(api: ProviderAPI) {
           elapsed: Date.now() - startTime,
           hasMore: items.length === (options?.maxResults ?? 20),
         };
-      } catch (error: any) {
-        api.log.error("CQVIP search failed", error?.message ?? error);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (message.includes("session initialization failed")) {
+          throw error instanceof Error ? error : new Error(message);
+        }
+        api.log.error("CQVIP search failed", message);
         return {
           platform: "cqvip",
           query,
@@ -163,7 +170,7 @@ export function createProvider(api: ProviderAPI) {
           page: options?.page ?? 1,
           elapsed: Date.now() - startTime,
           hasMore: false,
-          error: `CQVIP search error: ${error?.message ?? error}`,
+          error: `CQVIP search error: ${message}`,
         };
       }
     },

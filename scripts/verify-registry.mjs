@@ -7,6 +7,8 @@ const root = path.join(__dirname, "..");
 const packagesDir = path.join(root, "src", "providers", "packages");
 const registryPath = path.join(root, "registry.json");
 const unpublishedProviderIds = new Set(["cqvip"]);
+// See build-providers.mjs and ADR-0004 (cqvip re-listing acceptance criteria).
+// See build-providers.mjs: cqvip re-listing gates (ADR-0004 / MetaSystem knowledge/decisions/ADR-0004-cqvip-provider-disposition.md).
 
 function readManifestVersion(id) {
   const manifestPath = path.join(packagesDir, id, "manifest.json");

@@ -58,6 +58,14 @@ Provider authoring details: see the main plugin repo's [Provider SDK](https://gi
 
 ---
 
+## Unpublished providers
+
+`scripts/build-providers.mjs` maintains an `unpublishedProviderIds` list. Listed ids are skipped when generating release `registry.json`, but their source remains in the repo.
+
+Currently unpublished: **cqvip** — temporarily delisted while the site WAF blocks anonymous session setup (often HTTP 412). Re-listing requires the acceptance criteria in upstream ADR-0004 (stable session, selector verification, typed failure paths, declared rate limits).
+
+---
+
 ## Release Model
 
 This repository does not rely on committed build artifacts.

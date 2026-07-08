@@ -58,6 +58,14 @@
 
 ---
 
+## 未上架（unpublished）源
+
+`scripts/build-providers.mjs` 中的 `unpublishedProviderIds` 会排除部分包，使其不出现在发布的 `registry.json` 中，但源码仍保留在仓库内。
+
+当前未上架：**cqvip（维普）** — 因站点 WAF 收紧（匿名请求常返回 HTTP 412），临时下架；复上架须满足 ADR-0004 中的验收条件（稳定 session、选择器验证、typed 失败路径、合理 rate limit）。详见上游 MetaSystem 决策记录 `ADR-0004-cqvip-provider-disposition`。
+
+---
+
 ## 发布方式
 
 这个仓库不再依赖把构建产物直接提交进 Git 仓库。
