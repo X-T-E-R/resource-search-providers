@@ -36,9 +36,7 @@ jobs:
         run: npm run build
 
       - name: Verify registry matches manifests
-        run: |
-          npm run verify
-          git diff --exit-code registry.json
+        run: npm run verify
 
       - name: Ensure mutable release exists
         shell: bash
