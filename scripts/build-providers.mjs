@@ -1,27 +1,35 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
-import fs from "fs";
-import path from "path";
 import JSZip from "jszip";
-import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const packagesDir = path.join(root, "src", "providers", "packages");
-const distDir = path.join(root, "dist");
+const distDir = process.env.PROVIDER_DIST_DIR
+  ? path.resolve(process.env.PROVIDER_DIST_DIR)
+  : path.join(root, "dist");
+const registryPath = process.env.PROVIDER_REGISTRY_PATH
+  ? path.resolve(process.env.PROVIDER_REGISTRY_PATH)
+  : path.join(root, "registry.json");
 const unpublishedProviderIds = new Set(["cqvip"]);
-// cqvip stays unpublished until ADR-0004 re-listing criteria are met (WAF/session fix,
-// typed session failures, selector verification, rate limits). Remove an id from this set
-// only after live validation and offline probe coverage pass.
-// cqvip stays unpublished until ADR-0004 re-listing criteria are met (WAF/session fix,
-// typed errors, live stability, selector fixtures). Remove id from this set only after
-// those checks pass and offline probe coverage exists.
-const repoUrl = process.env.PROVIDER_REPO_URL || "https://github.com/X-T-E-R/resource-search-providers";
-const releaseTag = process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
+// cqvip stays unpublished until ADR-0004 re-listing criteria are met (stable
+// sessions, selector fixtures, typed failures, rate limits, and live validation).
+const repoUrl =
+  process.env.PROVIDER_REPO_URL ||
+  "https://github.com/X-T-E-R/resource-search-providers";
+const releaseTag =
+  process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
 const releaseBase = resolveReleaseBase(repoUrl, releaseTag);
+const zipDate = new Date(Date.UTC(1980, 0, 1, 0, 0, 0, 0));
 
 function resolveReleaseBase(input, tag) {
   const normalized = input.trim().replace(/\/+$/, "");
-  const githubMatch = normalized.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?$/i);
+  const githubMatch = normalized.match(
+    /^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?$/i,
+  );
   if (githubMatch) {
     const [, owner, repo] = githubMatch;
     return `https://github.com/${owner}/${repo}/releases/download/${tag}`;
@@ -36,30 +44,53 @@ function resolveReleaseBase(input, tag) {
   throw new Error(`Unsupported PROVIDER_REPO_URL: ${input}`);
 }
 
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function requirePackageFile(id, filename) {
+  const filePath = path.join(packagesDir, id, filename);
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    throw new Error(`Published provider ${id} is missing ${filename}`);
+  }
+  return filePath;
+}
+
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
+fs.mkdirSync(path.dirname(registryPath), { recursive: true });
 
-const ids = fs
+const allIds = fs
   .readdirSync(packagesDir)
   .filter((entry) => fs.statSync(path.join(packagesDir, entry)).isDirectory())
-  .filter((entry) => !unpublishedProviderIds.has(entry))
-  .sort((a, b) => a.localeCompare(b));
+  .sort((left, right) => left.localeCompare(right));
+const ids = allIds.filter((id) => !unpublishedProviderIds.has(id));
 
 for (const id of unpublishedProviderIds) {
+  if (!allIds.includes(id)) {
+    throw new Error(`Unpublished provider ${id} has no package directory`);
+  }
   console.log(`[build-providers] skipped unpublished provider ${id}`);
 }
 
 const registry = { providers: [] };
+const manifestIds = new Set();
 
 for (const id of ids) {
-  const entry = path.join(packagesDir, id, "index.ts");
-  const manifestPath = path.join(packagesDir, id, "manifest.json");
-  if (!fs.existsSync(entry) || !fs.existsSync(manifestPath)) {
-    continue;
+  const entry = requirePackageFile(id, "index.ts");
+  const manifestPath = requirePackageFile(id, "manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  if (manifest.id !== id) {
+    throw new Error(
+      `Provider directory ${id} contains manifest id ${String(manifest.id)}`,
+    );
   }
+  if (manifestIds.has(manifest.id)) {
+    throw new Error(`Duplicate provider manifest id: ${manifest.id}`);
+  }
+  manifestIds.add(manifest.id);
+  const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
 
-  const manifestText = fs.readFileSync(manifestPath, "utf8");
-  const manifest = JSON.parse(manifestText);
   const result = await esbuild.build({
     entryPoints: [entry],
     bundle: true,
@@ -72,23 +103,32 @@ for (const id of ids) {
     legalComments: "none",
   });
   const providerJs = result.outputFiles?.[0]?.text;
-  if (!providerJs) {
-    throw new Error(`Failed to bundle provider ${id}`);
-  }
+  if (!providerJs) throw new Error(`Failed to bundle provider ${id}`);
   const normalizedProviderJs = `${providerJs}\n;globalThis.__zrs_exports = __zrs_exports;\n`;
 
   const bundleDir = path.join(distDir, id);
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.writeFileSync(path.join(bundleDir, "manifest.json"), manifestText, "utf8");
-  fs.writeFileSync(path.join(bundleDir, "provider.js"), normalizedProviderJs, "utf8");
+  fs.writeFileSync(
+    path.join(bundleDir, "provider.js"),
+    normalizedProviderJs,
+    "utf8",
+  );
 
   const zip = new JSZip();
-  zip.file("manifest.json", manifestText);
-  zip.file("provider.js", normalizedProviderJs);
+  const zipFileOptions = {
+    date: zipDate,
+    createFolders: false,
+    unixPermissions: 0o100644,
+  };
+  zip.file("manifest.json", manifestText, zipFileOptions);
+  zip.file("provider.js", normalizedProviderJs, zipFileOptions);
   const zipBuffer = await zip.generateAsync({
     type: "nodebuffer",
+    platform: "UNIX",
     compression: "DEFLATE",
     compressionOptions: { level: 9 },
+    streamFiles: false,
   });
   const zipName = `${id}.zip`;
   fs.writeFileSync(path.join(distDir, zipName), zipBuffer);
@@ -97,10 +137,19 @@ for (const id of ids) {
     id: manifest.id,
     version: manifest.version,
     downloadUrl: `${releaseBase}/${zipName}`,
-    ...(manifest.minPluginVersion ? { minPluginVersion: manifest.minPluginVersion } : {}),
+    sha256: sha256(zipBuffer),
+    ...(manifest.minPluginVersion
+      ? { minPluginVersion: manifest.minPluginVersion }
+      : {}),
   });
   console.log(`[build-providers] built ${id}`);
 }
 
-fs.writeFileSync(path.join(root, "registry.json"), JSON.stringify(registry, null, 2) + "\n", "utf8");
-console.log(`[build-providers] wrote registry.json (${registry.providers.length} providers)`);
+fs.writeFileSync(
+  registryPath,
+  `${JSON.stringify(registry, null, 2)}\n`,
+  "utf8",
+);
+console.log(
+  `[build-providers] wrote ${registryPath} (${registry.providers.length} providers)`,
+);

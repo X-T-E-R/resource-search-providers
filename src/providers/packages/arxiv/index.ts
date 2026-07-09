@@ -16,6 +16,7 @@ export function createProvider(api: ProviderAPI) {
       const sortOrder =
         (options?.extra?.sortOrder as string) || api.config.getString("sortOrder", "descending");
 
+      await api.rateLimit.acquire();
       const response = await api.http.get<string>(`${BASE}/query`, {
         params: {
           search_query: searchQuery,
@@ -26,16 +27,16 @@ export function createProvider(api: ProviderAPI) {
         },
       });
 
-      const items = parseResponse(api, response.data);
+      const parsed = parseResponse(api, response.data);
 
       return {
         platform: "arxiv",
         query,
-        totalResults: items.length,
-        items,
+        totalResults: parsed.total,
+        items: parsed.items,
         page: options?.page ?? 1,
         elapsed: Date.now() - startTime,
-        hasMore: items.length === maxResults,
+        hasMore: start + parsed.items.length < parsed.total,
       };
     },
   };
@@ -59,7 +60,10 @@ function mapSortBy(sortBy?: string): string {
   }
 }
 
-function parseResponse(api: ProviderAPI, xml: string): ResourceItem[] {
+function parseResponse(
+  api: ProviderAPI,
+  xml: string,
+): { items: ResourceItem[]; total: number } {
   const doc = api.xml.parse(xml);
   const entries = api.xml.getElements(doc, "entry");
   const items: ResourceItem[] = [];
@@ -70,7 +74,15 @@ function parseResponse(api: ProviderAPI, xml: string): ResourceItem[] {
     if (item) items.push(item);
   }
 
-  return items;
+  const totalText = api.xml.getText(doc, "totalResults");
+  const parsedTotal = totalText === null ? Number.NaN : Number(totalText);
+  return {
+    items,
+    total:
+      Number.isFinite(parsedTotal) && parsedTotal >= 0
+        ? parsedTotal
+        : items.length,
+  };
 }
 
 function parseEntry(api: ProviderAPI, entry: Element): ResourceItem | null {

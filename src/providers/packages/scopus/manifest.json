@@ -1,7 +1,7 @@
 {
   "id": "scopus",
   "name": "Scopus",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "sourceType": "academic",
   "description": "Elsevier Scopus search",
   "help": {
@@ -41,6 +41,7 @@
     "apiKey": {
       "type": "string",
       "default": "",
+      "required": true,
       "label": "API Key",
       "labelZh": "API 密钥",
       "secret": true

@@ -4,6 +4,7 @@ import type {
   SearchOptions,
   SearchResult,
 } from "../../../models/types";
+import { formatNcbiPublicationYear } from "../../shared/yearFilter";
 
 const BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
@@ -17,13 +18,18 @@ export function createProvider(api: ProviderAPI) {
       const maxResults = options?.maxResults ?? 10;
 
       try {
-        const pmids = await searchPMIDs(api, query, options, maxResults);
+        const { ids: pmids, total } = await searchPMIDs(
+          api,
+          query,
+          options,
+          maxResults,
+        );
 
         if (pmids.length === 0) {
           return {
             platform: "pubmed",
             query,
-            totalResults: 0,
+            totalResults: total,
             items: [],
             page: options?.page ?? 1,
             elapsed: Date.now() - startTime,
@@ -36,11 +42,11 @@ export function createProvider(api: ProviderAPI) {
         return {
           platform: "pubmed",
           query,
-          totalResults: items.length,
+          totalResults: total,
           items,
           page: options?.page ?? 1,
           elapsed: Date.now() - startTime,
-          hasMore: pmids.length === maxResults,
+          hasMore: total > (options?.page ?? 1) * maxResults,
         };
       } catch (e) {
         api.log.error("PubMed search failed", e);
@@ -55,7 +61,7 @@ async function searchPMIDs(
   query: string,
   options: SearchOptions | undefined,
   maxResults: number,
-): Promise<string[]> {
+): Promise<{ ids: string[]; total: number }> {
   await api.rateLimit.acquire();
 
   const searchQuery = buildSearchQuery(query, options);
@@ -80,7 +86,16 @@ async function searchPMIDs(
     params,
   });
   const doc = api.xml.parse(response.data);
-  return api.xml.getTextAll(doc, "Id");
+  const ids = api.xml.getTextAll(doc, "Id");
+  const countText = api.xml.getText(doc, "Count");
+  const parsedTotal = countText === null ? Number.NaN : Number(countText);
+  return {
+    ids,
+    total:
+      Number.isFinite(parsedTotal) && parsedTotal >= 0
+        ? parsedTotal
+        : ids.length,
+  };
 }
 
 async function fetchDetails(
@@ -232,7 +247,7 @@ function buildSearchQuery(query: string, options?: SearchOptions): string {
     searchQuery += ` AND ${options.author}[Author]`;
   }
   if (options?.year) {
-    searchQuery += ` AND ${options.year}[Publication Date]`;
+    searchQuery += ` AND ${formatNcbiPublicationYear(options.year)}[Publication Date]`;
   }
   return searchQuery;
 }

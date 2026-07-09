@@ -29,14 +29,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check
-        run: npm run check
-
-      - name: Build provider assets
-        run: npm run build
-
-      - name: Verify registry matches manifests
-        run: npm run verify
+      - name: Verify release assets
+        run: npm run verify:release
 
       - name: Ensure mutable release exists
         shell: bash

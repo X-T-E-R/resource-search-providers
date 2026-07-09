@@ -4,6 +4,7 @@ import type {
   SearchOptions,
   SearchResult,
 } from "../../../models/types";
+import { formatNcbiPublicationYear } from "../../shared/yearFilter";
 
 const BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
@@ -264,7 +265,7 @@ function buildSearchQuery(query: string, options?: SearchOptions): string {
     searchQuery += ` AND ${options.author}[Author]`;
   }
   if (options?.year) {
-    searchQuery += ` AND ${options.year}[Publication Date]`;
+    searchQuery += ` AND ${formatNcbiPublicationYear(options.year)}[Publication Date]`;
   }
   return searchQuery;
 }

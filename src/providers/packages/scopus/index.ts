@@ -68,7 +68,7 @@ export function createProvider(api: ProviderAPI) {
 
       const items: ResourceItem[] = [];
       for (const entry of entries) {
-        if (entry["@_fa"] === "true" || entry["error"]) continue;
+        if (entry["error"]) continue;
         const item = parseEntry(entry);
         if (item) items.push(item);
       }

@@ -21,8 +21,8 @@ export interface ProviderHttpRequestOptions {
 }
 
 /**
- * Injected API available inside sandboxed provider bundles.
- * Implementations live in chrome; providers only receive this object.
+ * Injected API available inside provider bundles.
+ * Implementations live in the host; providers should use this object for host services.
  */
 export interface ProviderAPI {
   http: {
@@ -114,6 +114,7 @@ export interface ProviderManifest {
 export interface ProviderConfigFieldSchema {
   type: "boolean" | "string" | "number";
   default?: boolean | string | number;
+  required?: boolean;
   enum?: string[];
   label?: string;
   labelZh?: string;

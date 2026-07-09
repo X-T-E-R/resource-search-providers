@@ -39,6 +39,30 @@
 
 ---
 
+## 已发布搜索源
+
+<!-- published-providers:start -->
+| Provider | 类型 | 凭据 | 默认启用 |
+| --- | --- | --- | --- |
+| `arxiv` | 学术 | 无 | 是 |
+| `biorxiv` | 学术 | 无 | 是 |
+| `crossref` | 学术 | 可选联系邮箱 | 是 |
+| `europepmc` | 学术 | 无 | 是 |
+| `medrxiv` | 学术 | 无 | 是 |
+| `openalex` | 学术 | 可选联系邮箱 | 是 |
+| `patentstar` | 专利 | 必须配置账号和密码 | 是，配置后可用 |
+| `pmc` | 学术 | 可选 NCBI API Key 与联系邮箱 | 是 |
+| `pubmed` | 学术 | 可选 NCBI API Key | 是 |
+| `scopus` | 学术 | 必须配置 Elsevier API Key | 否 |
+| `semantic` | 学术 | 可选 Semantic Scholar API Key | 是 |
+| `wos` | 学术 | 必须配置 Clarivate API Key | 是，配置后可用 |
+| `zjusummon` | 学术 | 无 | 是 |
+<!-- published-providers:end -->
+
+机器可读的实际发布清单以 registry 为准。需要凭据的源即使默认启用，在完成配置前仍会显示为不可用。
+
+---
+
 ## 如果你是 provider 开发者
 
 这个仓库同时也是官方 provider 的源码仓库。
@@ -71,6 +95,9 @@
 这个仓库不再依赖把构建产物直接提交进 Git 仓库。
 
 provider 包会通过 CI 自动构建，并上传为 GitHub Release 资产。插件读取发布好的 registry，再从 release 资产下载对应 provider 包。
+
+构建脚本会固定 ZIP 元数据，registry 也会记录每个归档的 SHA-256。发布前运行
+`npm run verify:release`，可依次完成类型检查、构建、包身份与哈希校验，并比较两次独立构建是否字节一致。
 
 ---
 

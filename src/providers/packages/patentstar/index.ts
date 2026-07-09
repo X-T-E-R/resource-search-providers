@@ -145,10 +145,27 @@ function assertDetailResponse(
   if (isAuthenticationMessage(msg)) {
     throw new Error(msg || "PatentStar authentication required");
   }
+  const code = response.data?.Ret;
+  throw new Error(
+    `PatentStar detail request failed${code === undefined ? "" : ` (${code})`}${msg ? `: ${msg}` : ""}`,
+  );
 }
 
 export function createProvider(api: ProviderAPI) {
   let authenticated = false;
+
+  async function post<T = unknown>(
+    url: string,
+    body: string,
+    options: {
+      headers?: Record<string, string>;
+      timeout?: number;
+      withCredentials?: boolean;
+    },
+  ) {
+    await api.rateLimit.acquire();
+    return api.http.post<T>(url, body, options);
+  }
 
   function isAuthenticationError(message: string): boolean {
     return isAuthenticationMessage(message);
@@ -162,7 +179,7 @@ export function createProvider(api: ProviderAPI) {
       throw new Error("PatentStar credentials are required");
     }
 
-    const response = await api.http.post<{ Ret?: number; Msg?: string }>(
+    const response = await post<{ Ret?: number; Msg?: string }>(
       LOGIN_URL,
       toFormBody({ loginname: loginName, password }),
       {
@@ -203,7 +220,7 @@ export function createProvider(api: ProviderAPI) {
   async function fetchCorePatent(
     sourceId: string,
   ): Promise<PatentStarSearchItem> {
-    const response = await api.http.post<any>(
+    const response = await post<any>(
       DETAIL_URL,
       toFormBody({ IDE: sourceId }),
       {
@@ -227,34 +244,37 @@ export function createProvider(api: ProviderAPI) {
       ...buildDetailHeaders(sourceId),
       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
     };
-    const [flztResp, pdfResp, claimsResp, descriptionResp, imageResp] =
-      await Promise.all([
-        api.http.post<any>(FLZT_URL, toFormBody({ ANE: sourceId }), {
-          headers,
-          withCredentials: true,
-        }),
-        api.http.post<any>(PDF_URL, toFormBody({ ANE: sourceId }), {
-          headers,
-          withCredentials: true,
-        }),
-        api.http.post<any>(CLAIMS_URL, toFormBody({ ANE: sourceId }), {
-          headers,
-          withCredentials: true,
-        }),
-        api.http.post<any>(DESCRIPTION_URL, toFormBody({ ANE: sourceId }), {
-          headers,
-          withCredentials: true,
-        }),
-        api.http.post<any>(IMAGE_URL, toFormBody({ ANE: sourceId }), {
-          headers,
-          withCredentials: true,
-        }),
-      ]);
-
+    // Keep these sequential: the Zotero-compatible limiter is interval-based and does
+    // not serialize concurrent acquire() calls itself.
+    const flztResp = await post<any>(
+      FLZT_URL,
+      toFormBody({ ANE: sourceId }),
+      { headers, withCredentials: true },
+    );
     assertDetailResponse(flztResp);
+    const pdfResp = await post<any>(
+      PDF_URL,
+      toFormBody({ ANE: sourceId }),
+      { headers, withCredentials: true },
+    );
     assertDetailResponse(pdfResp);
+    const claimsResp = await post<any>(
+      CLAIMS_URL,
+      toFormBody({ ANE: sourceId }),
+      { headers, withCredentials: true },
+    );
     assertDetailResponse(claimsResp);
+    const descriptionResp = await post<any>(
+      DESCRIPTION_URL,
+      toFormBody({ ANE: sourceId }),
+      { headers, withCredentials: true },
+    );
     assertDetailResponse(descriptionResp);
+    const imageResp = await post<any>(
+      IMAGE_URL,
+      toFormBody({ ANE: sourceId }),
+      { headers, withCredentials: true },
+    );
     assertDetailResponse(imageResp);
 
     return {
@@ -276,7 +296,6 @@ export function createProvider(api: ProviderAPI) {
       options?: SearchOptions,
     ): Promise<SearchResult> {
       return withRelogin(async () => {
-        await api.rateLimit.acquire();
         const page = options?.page ?? 1;
         const maxResults = Math.min(
           Math.max(options?.maxResults ?? 10, 1),
@@ -297,7 +316,7 @@ export function createProvider(api: ProviderAPI) {
           PT: resolvePatentType(extra.patentType),
           LG: resolveLegalStatus(extra.legalStatus),
         };
-        const response = await api.http.post<any>(
+        const response = await post<any>(
           SEARCH_URL,
           toFormBody({
             CurrentQuery: buildQuery(rawQuery),
@@ -348,7 +367,6 @@ export function createProvider(api: ProviderAPI) {
       options?: Record<string, unknown>,
     ): Promise<PatentDetailResult> {
       return withRelogin(async () => {
-        await api.rateLimit.acquire();
         const coreRaw = await fetchCorePatent(sourceId);
         const item: ResourceItem = mapPatentStarSearchItem(coreRaw);
         const include = new Set(

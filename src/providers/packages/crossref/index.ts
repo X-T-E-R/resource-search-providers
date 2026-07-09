@@ -5,6 +5,7 @@ import type {
   SearchResult,
 } from "../../../models/types";
 import { parseCrossrefItem } from "../../shared/crossrefParse";
+import { parseYearRange } from "../../shared/yearFilter";
 
 const WORKS = "https://api.crossref.org/works";
 
@@ -16,26 +17,21 @@ export function createProvider(api: ProviderAPI) {
     ): Promise<SearchResult> {
       const startTime = Date.now();
       const maxResults = Math.min(options?.maxResults ?? 10, 1000);
-      const mailto = api.config.getString(
-        "mailto",
-        "paper-search-mcp@example.com",
-      );
+      const mailto = api.config.getString("mailto", "").trim();
 
       const params: Record<string, unknown> = {
         query,
         rows: maxResults,
         offset: options?.page ? (options.page - 1) * maxResults : 0,
-        mailto,
       };
+      if (mailto) params.mailto = mailto;
 
       const filters: string[] = [];
       if (options?.year) {
-        const yearMatch = options.year.match(/^(\d{4})(?:-(\d{4})?)?$/);
-        if (yearMatch) {
-          filters.push(`from-pub-date:${yearMatch[1]}`);
-          if (yearMatch[2]) {
-            filters.push(`until-pub-date:${yearMatch[2]}`);
-          }
+        const range = parseYearRange(options.year);
+        if (range) {
+          filters.push(`from-pub-date:${range.from}`);
+          filters.push(`until-pub-date:${range.to}`);
         }
       }
       if (filters.length > 0) {
@@ -50,6 +46,7 @@ export function createProvider(api: ProviderAPI) {
       params.sort = sortMapping[options?.sortBy ?? "relevance"] ?? "relevance";
       params.order = "desc";
 
+      await api.rateLimit.acquire();
       const response = await api.http.get<any>(WORKS, { params });
       const message = response.data?.message;
       const crossrefItems: any[] = message?.items ?? [];

@@ -16,36 +16,47 @@ export function createProvider(api: ProviderAPI) {
       const startTime = Date.now();
       const maxResults = Math.min(options?.maxResults ?? 10, 1000);
       const page = options?.page ?? 1;
-
-      const params: Record<string, unknown> = {
-        query: buildQuery(query, options),
-        format: "json",
-        resultType: "core",
-        pageSize: maxResults,
-        page,
-        synonym: "false",
-      };
-
       const sort = mapSort(options?.sortBy);
-      if (sort) {
-        params.sort = sort;
+      let cursorMark = "*";
+      let data: EuropePmcSearchResponse = {};
+      let exhaustedBeforePage = false;
+
+      for (let currentPage = 1; currentPage <= page; currentPage++) {
+        const params: Record<string, unknown> = {
+          query: buildQuery(query, options),
+          format: "json",
+          resultType: "core",
+          pageSize: maxResults,
+          cursorMark,
+          synonym: "false",
+        };
+        if (sort) params.sort = sort;
+
+        await api.rateLimit.acquire();
+        try {
+          const response = await api.http.get<EuropePmcSearchResponse>(SEARCH, {
+            params,
+          });
+          data = response.data ?? {};
+        } catch (error) {
+          api.log.error("Europe PMC HTTP request failed", error);
+          throw error;
+        }
+
+        if (currentPage < page) {
+          const nextCursor = data.nextCursorMark;
+          if (!nextCursor || nextCursor === cursorMark) {
+            exhaustedBeforePage = true;
+            break;
+          }
+          cursorMark = nextCursor;
+        }
       }
 
-      await api.rateLimit.acquire();
-
-      let response;
-      try {
-        response = await api.http.get<EuropePmcSearchResponse>(SEARCH, {
-          params,
-        });
-      } catch (error) {
-        api.log.error("Europe PMC HTTP request failed", error);
-        throw error;
-      }
-
-      const data = response.data;
       const total = data?.hitCount ?? 0;
-      const rawResults = data?.resultList?.result ?? [];
+      const rawResults = exhaustedBeforePage
+        ? []
+        : (data?.resultList?.result ?? []);
 
       const items: ResourceItem[] = [];
       for (const raw of rawResults) {
@@ -54,11 +65,11 @@ export function createProvider(api: ProviderAPI) {
       }
 
       const hasMore =
+        !exhaustedBeforePage &&
         typeof data?.nextCursorMark === "string" &&
         data.nextCursorMark.length > 0 &&
-        items.length === maxResults
-          ? true
-          : total > page * maxResults;
+        data.nextCursorMark !== cursorMark &&
+        rawResults.length > 0;
 
       return {
         platform: "europepmc",
@@ -99,9 +110,9 @@ function buildQuery(query: string, options?: SearchOptions): string {
 function mapSort(sortBy?: string): string | undefined {
   switch (sortBy) {
     case "date":
-      return "DATE_DESC";
+      return "P_PDATE_D desc";
     case "citations":
-      return "CITED_DESC";
+      return "CITED desc";
     case "relevance":
     default:
       return undefined;
@@ -135,9 +146,14 @@ function parseResult(raw: EuropePmcResult): ResourceItem | null {
     let url: string | undefined;
     if (pmcid) {
       url = `https://europepmc.org/articles/${pmcid}`;
-    } else if (pmid) {
     } else if (doi) {
       url = `https://doi.org/${doi}`;
+    } else if (raw.id || pmid) {
+      const source = raw.source || "MED";
+      const id = raw.id ?? pmid;
+      if (id) {
+        url = `https://europepmc.org/article/${encodeURIComponent(source)}/${encodeURIComponent(id)}`;
+      }
     }
 
     const extraParts: string[] = [];

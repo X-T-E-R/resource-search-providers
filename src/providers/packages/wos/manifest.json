@@ -1,7 +1,7 @@
 {
   "id": "wos",
   "name": "Web of Science",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "sourceType": "academic",
   "description": "Clarivate WoS Starter API",
   "help": {
@@ -48,6 +48,7 @@
     "apiKey": {
       "type": "string",
       "default": "",
+      "required": true,
       "label": "API Key",
       "labelZh": "API 密钥",
       "secret": true

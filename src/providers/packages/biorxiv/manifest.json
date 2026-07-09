@@ -1,7 +1,7 @@
 {
   "id": "biorxiv",
   "name": "bioRxiv",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sourceType": "academic",
   "description": "bioRxiv API",
   "help": {
@@ -10,12 +10,14 @@
     "notes": [
       "Use academic_search with platform=biorxiv.",
       "extra.days limits the rolling window fetched from the bioRxiv API; default is 30.",
-      "extra.category filters by category after retrieval; use query='*' if you mainly want category browsing."
+      "extra.category is sent to the bioRxiv API; use query='*' if you mainly want category browsing.",
+      "Text queries are filtered client-side while API cursors are scanned; totalResults is the number of matches observed for the requested page, and hasMore signals additional candidates."
     ],
     "notesZh": [
       "使用 academic_search，并指定 platform=biorxiv。",
       "extra.days 控制从 bioRxiv API 拉取的滚动时间窗，默认是 30 天。",
-      "extra.category 会在拉取后按分类过滤；如果主要想按分类浏览，可以把 query 设为 '*'."
+      "extra.category 会传给 bioRxiv API；如果主要想按分类浏览，可以把 query 设为 '*'。",
+      "文本查询会在客户端过滤并按 API 游标继续扫描；totalResults 表示为当前请求已观察到的匹配数，hasMore 表示仍有后续候选。"
     ],
     "examples": [
       {
@@ -49,7 +51,7 @@
   },
   "minPluginVersion": "0.1.0",
   "permissions": {
-    "urls": ["https://api.biorxiv.org/*", "https://www.biorxiv.org/*"]
+    "urls": ["https://api.biorxiv.org/*"]
   },
   "configSchema": {
     "enabled": { "type": "boolean", "default": true }

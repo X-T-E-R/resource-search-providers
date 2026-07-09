@@ -2,12 +2,14 @@
   "name": "resource-search-providers",
   "private": true,
   "type": "module",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "External academic provider packages for Zotero Resource Search MCP",
   "scripts": {
     "build": "node scripts/build-providers.mjs",
     "check": "tsc --noEmit",
-    "verify": "node scripts/verify-registry.mjs"
+    "verify": "node scripts/verify-registry.mjs",
+    "verify:reproducible": "node scripts/verify-reproducible.mjs",
+    "verify:release": "npm run check && npm run build && npm run verify && npm run verify:reproducible"
   },
   "license": "MIT",
   "devDependencies": {

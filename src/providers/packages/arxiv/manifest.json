@@ -1,7 +1,7 @@
 {
   "id": "arxiv",
   "name": "arXiv",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "sourceType": "academic",
   "description": "arXiv preprint search",
   "help": {
@@ -46,7 +46,7 @@
   },
   "minPluginVersion": "0.1.0",
   "permissions": {
-    "urls": ["http://export.arxiv.org/*", "https://export.arxiv.org/*"]
+    "urls": ["https://export.arxiv.org/*"]
   },
   "configSchema": {
     "enabled": { "type": "boolean", "default": true },
