@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import JSZip from "jszip";
 import { loadSourceInventory } from "./source-inventory.mjs";
+import { assertProviderManifestCapabilities } from "./validate-provider-manifest.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -103,6 +104,7 @@ for (const id of ids) {
   const entry = requirePackageFile(id, "index.ts");
   const manifestPath = requirePackageFile(id, "manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  assertProviderManifestCapabilities(manifest, `${id} manifest`);
   if (manifest.id !== id) {
     throw new Error(
       `Provider directory ${id} contains manifest id ${String(manifest.id)}`,

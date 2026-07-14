@@ -1,0 +1,34 @@
+{
+  "offset": 0,
+  "next": 2,
+  "data": [
+    {
+      "citedPaper": {
+        "paperId": "1111111111111111111111111111111111111111",
+        "title": "Backward fixture with exact identifiers",
+        "abstract": "A deterministic cited-paper fixture.",
+        "venue": "Fixture Journal",
+        "year": 2023,
+        "citationCount": 17,
+        "publicationDate": "2023-05-06",
+        "authors": [
+          { "authorId": "fixture-author-1", "name": "Ada Lovelace" }
+        ],
+        "externalIds": {
+          "DOI": "10.1000/backward.1",
+          "ArXiv": "2305.00001"
+        },
+        "url": "https://www.semanticscholar.org/paper/1111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "citedPaper": {
+        "paperId": "2222222222222222222222222222222222222222",
+        "title": "Backward fixture with native identity",
+        "year": 2022,
+        "authors": [{ "name": "Grace Hopper" }],
+        "externalIds": {}
+      }
+    }
+  ]
+}

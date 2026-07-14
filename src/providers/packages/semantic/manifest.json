@@ -1,7 +1,7 @@
 {
   "id": "semantic",
   "name": "Semantic Scholar",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "sourceType": "academic",
   "description": "Semantic Scholar Graph API",
   "help": {
@@ -39,6 +39,13 @@
   "minPluginVersion": "0.1.0",
   "permissions": {
     "urls": ["https://api.semanticscholar.org/*"]
+  },
+  "capabilities": {
+    "citationGraph": {
+      "directions": ["backward", "forward"],
+      "targetIdentifierKinds": ["semantic", "doi", "arxiv"],
+      "maxPageSize": 100
+    }
   },
   "configSchema": {
     "enabled": { "type": "boolean", "default": true },
