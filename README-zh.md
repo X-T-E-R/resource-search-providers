@@ -74,9 +74,9 @@
 发布流程是：
 
 1. 新增或修改 provider 源码
-2. 推送代码
-3. GitHub Actions 自动构建 provider 包
-4. 生成的 release 资产供插件自动下载
+2. 提交 Pull Request，由只读 CI 完整验证发布构建
+3. 合并到稳定发布分支 `main`
+4. GitHub Actions 发布已验证的 release 资产，供插件自动下载
 
 如何编写 provider，请看主插件仓库中的 [Provider SDK 文档](https://github.com/X-T-E-R/zotero-resource-search-mcp/blob/main/docs/development/provider-sdk.md)。
 
@@ -86,7 +86,9 @@
 
 `scripts/build-providers.mjs` 中的 `unpublishedProviderIds` 会排除部分包，使其不出现在发布的 `registry.json` 中，但源码仍保留在仓库内。
 
-当前未上架：**cqvip（维普）** — 因站点 WAF 收紧（匿名请求常返回 HTTP 412），临时下架；复上架须满足 ADR-0004 中的验收条件（稳定 session、选择器验证、typed 失败路径、合理 rate limit）。详见上游 MetaSystem 决策记录 `ADR-0004-cqvip-provider-disposition`。
+当前未上架：**cqvip（维普）** — 因站点 WAF 收紧（匿名请求常返回 HTTP
+412）而临时下架。复上架前必须验证稳定的 session 建立流程、持续维护的选择器
+夹具、明确的失败类型、已声明的速率限制，以及针对当前站点行为的在线验证。
 
 ---
 
@@ -94,10 +96,20 @@
 
 这个仓库不再依赖把构建产物直接提交进 Git 仓库。
 
-provider 包会通过 CI 自动构建，并上传为 GitHub Release 资产。插件读取发布好的 registry，再从 release 资产下载对应 provider 包。
+provider 包会通过 CI 自动构建。每个不可变的
+`provider-archives-<commit>` release 都包含精确的 provider ZIP 集合和与之
+对应的 `registry.json`，registry 中的下载 URL 也指向该 release。所有不可变
+资产经过逐字节验证后，CI 只替换可变 `providers-registry-latest` release 上的
+`registry.json` 发现指针。旧发布模型遗留在该 release 上的非 registry 资产会
+原样保留，以免已有下载 URL 失效；新 registry 不再引用可变 release。
 
 构建脚本会固定 ZIP 元数据，registry 也会记录每个归档的 SHA-256。发布前运行
-`npm run verify:release`，可依次完成类型检查、构建、包身份与哈希校验，并比较两次独立构建是否字节一致。
+`npm run verify:release`，可依次完成类型检查、构建、包身份与哈希校验、
+保留旧 registry 的离线夹具验证，并比较两次独立构建是否字节一致。CI 会设置
+`PROVIDER_ARCHIVE_RELEASE_TAG`；本地构建默认使用不会发布的
+`provider-archives-local` 标签，也可显式覆盖。
+手动发布只允许从 `main` 运行。npm package 保持 `private`，分发渠道是 GitHub
+release 资产，而不是 npm。
 
 ---
 

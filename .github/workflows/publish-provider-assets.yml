@@ -1,29 +1,40 @@
-name: Publish Provider Assets
+name: Provider Release
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: provider-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  verify_release:
+    name: Verify provider release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       PROVIDER_REPO_URL: https://github.com/${{ github.repository }}
-      PROVIDER_RELEASE_TAG: providers-registry-latest
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PROVIDER_ARCHIVE_RELEASE_TAG: provider-archives-${{ github.sha }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -32,23 +43,176 @@ jobs:
       - name: Verify release assets
         run: npm run verify:release
 
-      - name: Ensure mutable release exists
+      - name: Retain verified publication assets
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: provider-release-${{ github.sha }}
+          path: |
+            dist/*.zip
+            registry.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish_release:
+    name: Publish provider release
+    needs: verify_release
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PROVIDER_ARCHIVE_RELEASE_TAG: provider-archives-${{ github.sha }}
+      PROVIDER_REGISTRY_RELEASE_TAG: providers-registry-latest
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Download verified publication assets
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: provider-release-${{ github.sha }}
+
+      - name: Require current main HEAD before immutable publication
         shell: bash
         run: |
-          if gh release view "$PROVIDER_RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$PROVIDER_RELEASE_TAG" \
-              --title "Provider Registry Latest" \
-              --notes "Mutable provider registry assets published from the latest main branch build." \
-              --prerelease
+          set -euo pipefail
+          current_main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main_sha" != "$GITHUB_SHA" ]]; then
+            echo "Refusing immutable publication: $GITHUB_SHA is not current main HEAD $current_main_sha" >&2
+            exit 1
+          fi
+
+      - name: Publish and verify exact immutable assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(dist/*.zip)
+          if [[ ${#archives[@]} -eq 0 ]]; then
+            echo "No provider archives were generated" >&2
+            exit 1
+          fi
+
+          expected_file="$(mktemp)"
+          existing_file="$(mktemp)"
+          published_file="$(mktemp)"
+          download_root="$(mktemp -d)"
+          trap 'rm -f "$expected_file" "$existing_file" "$published_file"; rm -rf "$download_root"' EXIT
+          {
+            printf '%s\n' registry.json
+            for archive in "${archives[@]}"; do
+              basename "$archive"
+            done
+          } | LC_ALL=C sort >"$expected_file"
+
+          if gh release view "$PROVIDER_ARCHIVE_RELEASE_TAG" >/dev/null 2>&1; then
+            release_target="$(
+              gh release view "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+                --json targetCommitish --jq '.targetCommitish'
+            )"
+            if [[ "$release_target" != "$GITHUB_SHA" ]]; then
+              echo "Immutable release target $release_target does not match $GITHUB_SHA" >&2
+              exit 1
+            fi
           else
-            gh release create "$PROVIDER_RELEASE_TAG" \
-              --title "Provider Registry Latest" \
-              --notes "Mutable provider registry assets published from the latest main branch build." \
+            gh release create "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+              --title "Provider Archives $GITHUB_SHA" \
+              --notes "Immutable provider archives and registry built from commit $GITHUB_SHA." \
               --target "$GITHUB_SHA" \
               --prerelease
           fi
 
-      - name: Upload registry and provider archives
+          gh release view "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+            --json assets --jq '.assets[].name' | LC_ALL=C sort >"$existing_file"
+          unexpected_assets="$(comm -13 "$expected_file" "$existing_file")"
+          if [[ -n "$unexpected_assets" ]]; then
+            echo "Immutable release contains unexpected assets:" >&2
+            printf '%s\n' "$unexpected_assets" >&2
+            exit 1
+          fi
+
+          while IFS= read -r asset; do
+            [[ -n "$asset" ]] || continue
+            if [[ "$asset" == "registry.json" ]]; then
+              local_asset="registry.json"
+            else
+              local_asset="dist/$asset"
+            fi
+            if grep -Fxq -- "$asset" "$existing_file"; then
+              asset_dir="$download_root/existing-${asset%.zip}"
+              mkdir -p "$asset_dir"
+              gh release download "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+                --pattern "$asset" --dir "$asset_dir"
+              if ! cmp -- "$local_asset" "$asset_dir/$asset"; then
+                echo "Immutable asset $asset differs from the verified build" >&2
+                exit 1
+              fi
+            else
+              gh release upload "$PROVIDER_ARCHIVE_RELEASE_TAG" "$local_asset"
+            fi
+          done <"$expected_file"
+
+          gh release view "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+            --json assets --jq '.assets[].name' | LC_ALL=C sort >"$published_file"
+          diff -u "$expected_file" "$published_file"
+          while IFS= read -r asset; do
+            [[ -n "$asset" ]] || continue
+            if [[ "$asset" == "registry.json" ]]; then
+              local_asset="registry.json"
+            else
+              local_asset="dist/$asset"
+            fi
+            asset_dir="$download_root/verified-${asset%.zip}"
+            mkdir -p "$asset_dir"
+            gh release download "$PROVIDER_ARCHIVE_RELEASE_TAG" \
+              --pattern "$asset" --dir "$asset_dir"
+            cmp -- "$local_asset" "$asset_dir/$asset"
+          done <"$expected_file"
+
+      - name: Update mutable registry while preserving legacy assets
         shell: bash
         run: |
-          gh release upload "$PROVIDER_RELEASE_TAG" registry.json dist/*.zip --clobber
+          set -euo pipefail
+          current_main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main_sha" != "$GITHUB_SHA" ]]; then
+            echo "Refusing mutable update: $GITHUB_SHA is not current main HEAD $current_main_sha" >&2
+            exit 1
+          fi
+
+          if gh release view "$PROVIDER_REGISTRY_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$PROVIDER_REGISTRY_RELEASE_TAG" \
+              --title "Provider Registry Latest" \
+              --notes "Mutable registry pointer. Legacy non-registry assets are preserved for compatibility." \
+              --prerelease
+          else
+            gh release create "$PROVIDER_REGISTRY_RELEASE_TAG" \
+              --title "Provider Registry Latest" \
+              --notes "Mutable registry pointer. Legacy non-registry assets are preserved for compatibility." \
+              --target "$GITHUB_SHA" \
+              --prerelease
+          fi
+
+          legacy_assets_before="$(
+            gh release view "$PROVIDER_REGISTRY_RELEASE_TAG" --json assets \
+              --jq '[.assets[] | select(.name != "registry.json") | {id, name, size}] | sort_by(.name)'
+          )"
+          current_main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main_sha" != "$GITHUB_SHA" ]]; then
+            echo "Refusing mutable pointer update: $GITHUB_SHA is not current main HEAD $current_main_sha" >&2
+            exit 1
+          fi
+          gh release upload "$PROVIDER_REGISTRY_RELEASE_TAG" registry.json --clobber
+
+          pointer_dir="$(mktemp -d)"
+          trap 'rm -rf "$pointer_dir"' EXIT
+          gh release download "$PROVIDER_REGISTRY_RELEASE_TAG" \
+            --pattern registry.json --dir "$pointer_dir"
+          cmp -- registry.json "$pointer_dir/registry.json"
+          legacy_assets_after="$(
+            gh release view "$PROVIDER_REGISTRY_RELEASE_TAG" --json assets \
+              --jq '[.assets[] | select(.name != "registry.json") | {id, name, size}] | sort_by(.name)'
+          )"
+          if [[ "$legacy_assets_after" != "$legacy_assets_before" ]]; then
+            echo "Mutable update changed legacy non-registry assets" >&2
+            diff -u <(printf '%s\n' "$legacy_assets_before") <(printf '%s\n' "$legacy_assets_after") || true
+            exit 1
+          fi

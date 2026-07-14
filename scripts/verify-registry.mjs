@@ -14,6 +14,12 @@ const registryPath = process.env.PROVIDER_REGISTRY_PATH
   ? path.resolve(process.env.PROVIDER_REGISTRY_PATH)
   : path.join(root, "registry.json");
 const unpublishedProviderIds = new Set(["cqvip"]);
+const mutableRegistryTag = "providers-registry-latest";
+const expectedArchiveReleaseTag =
+  process.env.PROVIDER_ARCHIVE_RELEASE_TAG ||
+  process.env.PROVIDER_RELEASE_TAG ||
+  undefined;
+const expectedArchiveFiles = ["manifest.json", "provider.js"];
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -37,6 +43,23 @@ function readPublishedIdsFromDoc(filename) {
     .sort((left, right) => left.localeCompare(right));
 }
 
+function readArchiveReleaseTag(downloadUrl, id) {
+  let parsed;
+  try {
+    parsed = new URL(String(downloadUrl));
+  } catch {
+    return undefined;
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") {
+    return undefined;
+  }
+  const match = parsed.pathname.match(
+    /^\/[^/]+\/[^/]+\/releases\/download\/([^/]+)\/([^/]+)\.zip$/,
+  );
+  if (!match || decodeURIComponent(match[2]) !== id) return undefined;
+  return decodeURIComponent(match[1]);
+}
+
 if (!fs.existsSync(registryPath)) {
   throw new Error(`Missing generated registry: ${registryPath}; run npm run build first`);
 }
@@ -58,6 +81,7 @@ const registryIds = registry.providers
   .map((entry) => entry.id)
   .sort((left, right) => left.localeCompare(right));
 const errors = [];
+const archiveReleaseTags = new Set();
 
 if (!sameSet(registryIds, publishedIds)) {
   errors.push(
@@ -102,6 +126,26 @@ for (const id of packageIds) {
   if (!String(registryEntry.downloadUrl).endsWith(`/${id}.zip`)) {
     errors.push(`${id}: downloadUrl does not end with /${id}.zip`);
   }
+  const archiveReleaseTag = readArchiveReleaseTag(
+    registryEntry.downloadUrl,
+    id,
+  );
+  if (!archiveReleaseTag) {
+    errors.push(`${id}: downloadUrl is not a GitHub release asset URL`);
+  } else {
+    archiveReleaseTags.add(archiveReleaseTag);
+    if (archiveReleaseTag === mutableRegistryTag) {
+      errors.push(`${id}: downloadUrl targets mutable release ${mutableRegistryTag}`);
+    }
+    if (
+      expectedArchiveReleaseTag &&
+      archiveReleaseTag !== expectedArchiveReleaseTag
+    ) {
+      errors.push(
+        `${id}: downloadUrl release ${archiveReleaseTag} != expected ${expectedArchiveReleaseTag}`,
+      );
+    }
+  }
   if (!/^[a-f0-9]{64}$/.test(String(registryEntry.sha256 ?? ""))) {
     errors.push(`${id}: registry sha256 is missing or invalid`);
   }
@@ -118,12 +162,44 @@ for (const id of packageIds) {
   const archive = await JSZip.loadAsync(zipBytes);
   const archiveFiles = Object.values(archive.files)
     .filter((entry) => !entry.dir)
-    .map((entry) => entry.name)
-    .sort((left, right) => left.localeCompare(right));
-  if (!sameSet(archiveFiles, ["manifest.json", "provider.js"])) {
-    errors.push(`${id}: ZIP entries are ${archiveFiles.join(", ")}`);
+    .map((entry) => entry.name);
+  if (!sameSet(archiveFiles, expectedArchiveFiles)) {
+    errors.push(
+      `${id}: ZIP entries/order must be ${expectedArchiveFiles.join(", ")}; got ${archiveFiles.join(", ")}`,
+    );
     continue;
   }
+
+  const bundleDir = path.join(distDir, id);
+  const generatedPackageFiles = fs
+    .readdirSync(bundleDir, { withFileTypes: true })
+    .map((entry) => (entry.isFile() ? entry.name : `${entry.name}/`))
+    .sort((left, right) => left.localeCompare(right));
+  if (!sameSet(generatedPackageFiles, expectedArchiveFiles)) {
+    errors.push(
+      `${id}: generated package files must be ${expectedArchiveFiles.join(", ")}; got ${generatedPackageFiles.join(", ")}`,
+    );
+  }
+
+  for (const filename of expectedArchiveFiles) {
+    const archivedFile = archive.file(filename);
+    if (!archivedFile) {
+      errors.push(`${id}: ZIP is missing ${filename}`);
+      continue;
+    }
+    if (archivedFile.date.toISOString() !== "1980-01-01T00:00:00.000Z") {
+      errors.push(`${id}: ${filename} ZIP timestamp is not the fixed UTC epoch`);
+    }
+    if ((archivedFile.unixPermissions & 0o777) !== 0o644) {
+      errors.push(`${id}: ${filename} ZIP mode is not 0644`);
+    }
+    const distBytes = fs.readFileSync(path.join(bundleDir, filename));
+    const archiveBytes = await archivedFile.async("nodebuffer");
+    if (!archiveBytes.equals(distBytes)) {
+      errors.push(`${id}: ZIP ${filename} differs from dist/${id}/${filename}`);
+    }
+  }
+
   const archiveManifest = JSON.parse(
     await archive.file("manifest.json").async("string"),
   );
@@ -137,6 +213,25 @@ for (const id of packageIds) {
   if (!providerCode.includes("globalThis.__zrs_exports")) {
     errors.push(`${id}: provider.js lacks the compatibility export`);
   }
+}
+
+const generatedTopLevelEntries = fs
+  .readdirSync(distDir, { withFileTypes: true })
+  .map((entry) => (entry.isDirectory() ? `${entry.name}/` : entry.name))
+  .sort((left, right) => left.localeCompare(right));
+const expectedTopLevelEntries = publishedIds
+  .flatMap((id) => [`${id}/`, `${id}.zip`])
+  .sort((left, right) => left.localeCompare(right));
+if (!sameSet(generatedTopLevelEntries, expectedTopLevelEntries)) {
+  errors.push(
+    `dist entries differ: expected ${expectedTopLevelEntries.join(", ")}; got ${generatedTopLevelEntries.join(", ")}`,
+  );
+}
+
+if (archiveReleaseTags.size > 1) {
+  errors.push(
+    `registry.json references multiple archive releases: ${[...archiveReleaseTags].sort().join(", ")}`,
+  );
 }
 
 for (const filename of ["README.md", "README-zh.md"]) {

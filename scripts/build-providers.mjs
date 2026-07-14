@@ -15,13 +15,20 @@ const registryPath = process.env.PROVIDER_REGISTRY_PATH
   ? path.resolve(process.env.PROVIDER_REGISTRY_PATH)
   : path.join(root, "registry.json");
 const unpublishedProviderIds = new Set(["cqvip"]);
-// cqvip stays unpublished until ADR-0004 re-listing criteria are met (stable
-// sessions, selector fixtures, typed failures, rate limits, and live validation).
+// cqvip stays unpublished until stable sessions, maintained selector fixtures,
+// typed failures, declared rate limits, and live validation are all verified.
 const repoUrl =
   process.env.PROVIDER_REPO_URL ||
   "https://github.com/X-T-E-R/resource-search-providers";
 const releaseTag =
-  process.env.PROVIDER_RELEASE_TAG || "providers-registry-latest";
+  process.env.PROVIDER_ARCHIVE_RELEASE_TAG ||
+  process.env.PROVIDER_RELEASE_TAG ||
+  "provider-archives-local";
+if (releaseTag === "providers-registry-latest") {
+  throw new Error(
+    "Provider archive URLs must not target the mutable providers-registry-latest release",
+  );
+}
 const releaseBase = resolveReleaseBase(repoUrl, releaseTag);
 const zipDate = new Date(Date.UTC(1980, 0, 1, 0, 0, 0, 0));
 
