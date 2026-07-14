@@ -72,11 +72,19 @@ The registry is the machine-readable source of truth. Packages that require cred
 remain unavailable until those values are configured, even when their enabled setting
 defaults to yes.
 
-Enabled does not mean included in `platform=all`. The inventory separately declares
-the source type, domains, content kinds, access classes, and `selection.defaultInAll`.
-The default aggregate set is `arxiv`, `core`, `crossref`, `dblp`, `openaire`,
-`openalex`, and `semantic`. Domain-specific biomedical sources and source-backed
-views remain available by explicit provider id unless the user disables them.
+Classification, configuration, and execution are separate. The inventory declares
+source type, domains, content kinds, access classes, and entry kind. A source remains
+`multidisciplinary` when it needs credentials: Web of Science, Scopus,
+ScienceDirect, and Springer do not change category when local configuration is
+missing. ZJU Summon is likewise a multidisciplinary public API source.
+
+Paper Search derives the built-in `general` preset from published independent
+academic sources tagged `multidisciplinary`. The current members are `arxiv`,
+`core`, `crossref`, `openaire`, `openalex`, `sciencedirect`, `scopus`, `semantic`,
+`springer`, `wos`, and `zjusummon`. Runtime readiness then determines which members
+can execute on the current machine. Explicit `all` means every runnable non-view
+source. `selection.defaultInAll` remains only as compatibility metadata for older
+clients; it is not a taxonomy field or the definition of either `general` or `all`.
 
 ### Source counts
 
@@ -94,9 +102,10 @@ retained but unpublished while their HTML release checks remain unstable. Run
 [`source-inventory.json`](./source-inventory.json) is the inventory authority.
 Builds copy its published and retained declarations into `registry.json` and
 inject the matching declaration into each provider package. Aliases never add a
-provider or source count. The CLI may further include or exclude sources through
-its existing layered configuration, but views never enter `platform=all`; select
-a view by id when its narrower behaviour is wanted.
+provider or source count. The CLI composes presets, classification selectors, and
+provider ids through its layered configuration. Views never enter automatic
+classification presets or literal `all`; select a view by id when its narrower
+behaviour is wanted.
 
 ### Material-source boundary
 

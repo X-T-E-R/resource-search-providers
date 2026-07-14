@@ -96,7 +96,7 @@ export function loadSourceInventory(root) {
       throw new Error(`${source.id}: selection.defaultInAll must be boolean`);
     }
     if (source.entryKind === "view" && source.selection.defaultInAll) {
-      throw new Error(`${source.id}: views cannot be included in platform=all by default`);
+      throw new Error(`${source.id}: views cannot set legacy selection.defaultInAll`);
     }
     if (!source.publication || !RELEASE_STATUSES.has(source.publication.status)) {
       throw new Error(

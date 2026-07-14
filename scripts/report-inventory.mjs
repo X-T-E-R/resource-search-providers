@@ -15,6 +15,15 @@ const retained = entries.filter(
 const publishedSources = published.filter((entry) => entry.entryKind === "source");
 const sourceIds = new Set(publishedSources.map((entry) => entry.sourceId));
 
+function isGeneralPresetMember(entry) {
+  return (
+    entry.publication.status === "published" &&
+    entry.entryKind === "source" &&
+    entry.sourceType === "academic" &&
+    entry.domains.includes("multidisciplinary")
+  );
+}
+
 function manifestDimensions(entry) {
   const manifestPath = path.join(
     root,
@@ -61,6 +70,9 @@ function reportEntry(entry) {
     domains: entry.domains,
     contentKinds: entry.contentKinds,
     access: entry.access,
+    generalPresetMember: isGeneralPresetMember(entry),
+    // Compatibility metadata for pre-preset CLI releases. New clients derive
+    // general/all behavior from taxonomy and request selectors instead.
     defaultInAll: entry.selection.defaultInAll,
     releaseStatus: entry.publication.status,
     ...manifestDimensions(entry),
@@ -86,6 +98,7 @@ const payload = {
     publishedEntries: published.length,
     publishedSearchSources: sourceIds.size,
     publishedViews: published.filter((entry) => entry.entryKind === "view").length,
+    publishedGeneralPresetMembers: published.filter(isGeneralPresetMember).length,
     publishedDefaultInAll: published.filter(
       (entry) => entry.entryKind === "source" && entry.selection.defaultInAll,
     ).length,

@@ -70,7 +70,9 @@ paper-search providers install <provider-id> --from official-search --apply --js
 
 机器可读的实际发布清单以 registry 为准。需要凭据的源即使默认启用，在完成配置前仍会显示为不可用。
 
-“启用”不等于“默认进入 `platform=all`”。清单分别声明来源类型、领域、内容类型、访问类别和 `selection.defaultInAll`。默认聚合集合为 `arxiv`、`core`、`crossref`、`dblp`、`openaire`、`openalex`、`semantic`。生物医学等领域专用源和来源视图保持可显式选择，除非用户主动禁用。
+分类、配置和实际执行相互独立。清单声明来源类型、领域、内容类型、访问类别与条目类型。来源需要凭据时不会改变领域分类：Web of Science、Scopus、ScienceDirect 和 Springer 在本机缺少配置时仍然是综合源；ZJU Summon 同样是综合型公开 API 来源。
+
+Paper Search 的内置 `general` 预设由“已发布、独立、学术、`multidisciplinary`”规则导出。当前成员为 `arxiv`、`core`、`crossref`、`openaire`、`openalex`、`sciencedirect`、`scopus`、`semantic`、`springer`、`wos`、`zjusummon`；运行时再根据本机安装、启用和必需配置判断哪些成员可以执行。显式 `all` 表示所有可运行的非 view 来源。`selection.defaultInAll` 只为旧版客户端保留兼容，不再定义 `general` 或 `all`，也不是分类字段。
 
 ### 来源计数
 
@@ -82,7 +84,7 @@ paper-search providers install <provider-id> --from official-search --apply --js
 
 源码树共有 25 个入口。`cqvip` 与 `googlescholar` 因 HTML 发布检查尚不稳定而保留但未上架。运行 `npm run inventory` 可查看机器可读的计数与处置状态。
 
-[`source-inventory.json`](./source-inventory.json) 是来源清单的唯一事实来源。构建时会把已发布与保留声明写入 `registry.json`，并把对应声明注入各 provider 包。别名不增加 provider 或来源数量；CLI 可以通过既有分层配置继续加入或排除来源，但来源视图永不进入 `platform=all`，需要其限定行为时显式选择视图 id。
+[`source-inventory.json`](./source-inventory.json) 是来源清单的唯一事实来源。构建时会把已发布与保留声明写入 `registry.json`，并把对应声明注入各 provider 包。别名不增加 provider 或来源数量；CLI 通过既有分层配置组合预设、分类选择器和 provider id。来源视图不会自动进入分类预设或显式 `all`，需要其限定行为时应直接选择视图 id。
 
 ### 材料来源边界
 
