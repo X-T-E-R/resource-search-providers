@@ -1,0 +1,52 @@
+{
+  "id": "usenix",
+  "name": "USENIX (DBLP-backed)",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "USENIX-scoped metadata view backed by DBLP",
+  "help": {
+    "summary": "Search a DBLP-backed view that over-fetches and filters bibliographic records for USENIX venues. This is a logical USENIX entry, not an independent USENIX database connection.",
+    "summaryZh": "检索由 DBLP 提供、经扩大候选集后按 USENIX 出版物过滤的书目元数据视图；这是一个 USENIX 逻辑入口，并非对独立 USENIX 数据库的连接。",
+    "notes": [
+      "Use academic_search with platform=usenix.",
+      "Requests go only to DBLP's public publication-search API. The query is scoped with USENIX and returned records are locally checked against known USENIX venue and link terms.",
+      "This provider shares the DBLP upstream backend. It is available for explicit selection but excluded from platform=all so DBLP is not queried twice.",
+      "author, a single four-digit year, extra.journal, and extra.venue are appended using DBLP query semantics.",
+      "DBLP electronic-edition and publication URLs are returned as metadata only; this provider does not download or parse full text."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=usenix。",
+      "网络请求仅发送到 DBLP 的公开文献检索 API；查询会追加 USENIX 限定词，返回记录还会按已知 USENIX 会场与链接词在本地核验。",
+      "本 provider 与 dblp 共用同一个 DBLP 上游；可显式选择，但不进入 platform=all，避免重复查询 DBLP。",
+      "author、单个四位年份、extra.journal 和 extra.venue 会按 DBLP 查询语义追加。",
+      "DBLP 提供的电子版本与出版物 URL 仅作为元数据返回；本 provider 不下载或解析全文。"
+    ],
+    "examples": [
+      {
+        "title": "USENIX-scoped DBLP metadata search",
+        "titleZh": "限定 USENIX 的 DBLP 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "usenix",
+          "query": "filesystem crash consistency",
+          "year": "2024",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://dblp.org/*"]
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "label": "Enabled",
+      "labelZh": "启用"
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 60
+}

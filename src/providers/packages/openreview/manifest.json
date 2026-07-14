@@ -1,0 +1,53 @@
+{
+  "id": "openreview",
+  "name": "OpenReview",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "Public OpenReview note and submission search",
+  "help": {
+    "summary": "Search public OpenReview notes and submissions without requiring credentials, then normalize public paper metadata and links.",
+    "summaryZh": "无需凭据即可检索公开的 OpenReview note 与投稿记录，并规范化公开的论文元数据和链接。",
+    "notes": [
+      "Use academic_search with platform=openreview.",
+      "Public API2 /notes/search access does not require a username, password, or API token.",
+      "year, author, extra.venue, and extra.journal are applied locally to the returned public notes.",
+      "PDF and HTML locations are returned as metadata only; this provider does not download or parse documents."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=openreview。",
+      "访问公开的 API2 /notes/search 不要求用户名、密码或 API 令牌。",
+      "year、author、extra.venue 和 extra.journal 会在返回的公开 note 上执行本地过滤。",
+      "PDF 和 HTML 位置仅作为元数据返回；本 provider 不下载或解析文档。"
+    ],
+    "examples": [
+      {
+        "title": "OpenReview public-note search",
+        "titleZh": "OpenReview 公开 note 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "openreview",
+          "query": "mechanistic interpretability",
+          "year": "2024-2025",
+          "extra": {
+            "venue": "ICLR"
+          },
+          "maxResults": 20
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://api2.openreview.net/*"]
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "label": "Enabled",
+      "labelZh": "启用"
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 60
+}

@@ -1,0 +1,52 @@
+{
+  "id": "core",
+  "name": "CORE",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "CORE research works metadata search",
+  "help": {
+    "summary": "Search research works indexed by the CORE API, with optional API-key authentication and publication-year filtering.",
+    "summaryZh": "通过 CORE API 检索其收录的研究作品，支持可选 API 密钥认证与出版年份过滤。",
+    "notes": [
+      "Use academic_search with platform=core.",
+      "apiKey is optional because the adopted interface supports keyless access where the endpoint permits it; configure it when your CORE access requires or benefits from authentication.",
+      "year is sent to CORE's works-search endpoint and page is translated to an offset.",
+      "Repository and full-text locations are returned as metadata only; this provider does not download or parse documents."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=core。",
+      "apiKey 为可选项：所移植的接口在端点允许时可匿名访问；若你的 CORE 访问需要认证或可从认证中获益，请配置该密钥。",
+      "year 会发送到 CORE 作品检索端点，page 会转换为 offset。",
+      "仓储与全文位置仅作为元数据返回；本 provider 不下载或解析文档。"
+    ],
+    "examples": [
+      {
+        "title": "CORE works search",
+        "titleZh": "CORE 作品检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "core",
+          "query": "open access repositories",
+          "year": "2024",
+          "maxResults": 20
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://api.core.ac.uk/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "CORE API Key",
+      "labelZh": "CORE API 密钥",
+      "secret": true
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 60
+}

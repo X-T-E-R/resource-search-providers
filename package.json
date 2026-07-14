@@ -2,8 +2,8 @@
   "name": "resource-search-providers",
   "private": true,
   "type": "module",
-  "version": "0.3.2",
-  "description": "External academic provider packages for Zotero Resource Search MCP",
+  "version": "0.4.0",
+  "description": "External search-provider packages for Paper Search CLI",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/X-T-E-R/resource-search-providers.git"
@@ -16,9 +16,11 @@
     "build": "node scripts/build-providers.mjs",
     "check": "tsc --noEmit",
     "verify": "node scripts/verify-registry.mjs",
+    "verify:providers": "node scripts/verify-source-providers.mjs",
     "verify:retained-registry": "node scripts/verify-retained-registry.mjs",
     "verify:reproducible": "node scripts/verify-reproducible.mjs",
-    "verify:release": "npm run check && npm run build && npm run verify && npm run verify:retained-registry && npm run verify:reproducible"
+    "inventory": "node scripts/report-inventory.mjs",
+    "verify:release": "npm run check && npm run build && npm run verify && npm run verify:providers && npm run verify:retained-registry && npm run verify:reproducible"
   },
   "license": "MIT",
   "engines": {
@@ -30,6 +32,7 @@
     "@types/node": "^22.0.0",
     "esbuild": "^0.25.0",
     "jszip": "^3.10.1",
+    "linkedom": "^0.18.13",
     "typescript": "^5.9.2"
   }
 }

@@ -1,0 +1,56 @@
+{
+  "id": "ieee",
+  "name": "IEEE Xplore",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "IEEE Xplore metadata search through the official API",
+  "help": {
+    "summary": "Search IEEE Xplore article metadata through the official API. An IEEE Xplore API key is required.",
+    "summaryZh": "通过官方 API 检索 IEEE Xplore 文章元数据；必须配置 IEEE Xplore API 密钥。",
+    "notes": [
+      "Use academic_search with platform=ieee.",
+      "apiKey is required, stored as a secret, and the provider is disabled by default until configured.",
+      "author, a single publication year, and relevance/date/citation sorting are mapped to IEEE Xplore request fields.",
+      "extra.articleTitle, extra.journal, extra.sortOrder, and extra.startRecord expose the source-specific metadata-search controls.",
+      "Article and PDF locations are returned as metadata only; this provider does not download or parse documents."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=ieee。",
+      "apiKey 为必填密钥字段；该源默认禁用，完成配置后再启用。",
+      "author、单个出版年份以及相关性/日期/被引排序会映射到 IEEE Xplore 请求字段。",
+      "extra.articleTitle、extra.journal、extra.sortOrder 和 extra.startRecord 可使用该源特有的元数据检索参数。",
+      "文章与 PDF 位置仅作为元数据返回；本 provider 不下载或解析文档。"
+    ],
+    "examples": [
+      {
+        "title": "IEEE Xplore metadata search",
+        "titleZh": "IEEE Xplore 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "ieee",
+          "query": "federated learning",
+          "year": "2024",
+          "sortBy": "citations",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://ieeexploreapi.ieee.org/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": false },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "required": true,
+      "label": "IEEE Xplore API Key",
+      "labelZh": "IEEE Xplore API 密钥",
+      "secret": true
+    }
+  },
+  "maxResultsLimit": 200,
+  "rateLimitPerMinute": 60
+}

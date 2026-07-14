@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import JSZip from "jszip";
+import { loadSourceInventory } from "./source-inventory.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -13,7 +14,10 @@ const distDir = process.env.PROVIDER_DIST_DIR
 const registryPath = process.env.PROVIDER_REGISTRY_PATH
   ? path.resolve(process.env.PROVIDER_REGISTRY_PATH)
   : path.join(root, "registry.json");
-const unpublishedProviderIds = new Set(["cqvip"]);
+const {
+  inventory: sourceInventory,
+  byId: sourceInventoryById,
+} = loadSourceInventory(root);
 const mutableRegistryTag = "providers-registry-latest";
 const expectedArchiveReleaseTag =
   process.env.PROVIDER_ARCHIVE_RELEASE_TAG ||
@@ -76,12 +80,30 @@ const packageIds = fs
   .readdirSync(packagesDir)
   .filter((entry) => fs.statSync(path.join(packagesDir, entry)).isDirectory())
   .sort((left, right) => left.localeCompare(right));
+const inventoryIds = [...sourceInventoryById.keys()].sort((left, right) =>
+  left.localeCompare(right),
+);
+const unpublishedProviderIds = new Set(
+  inventoryIds.filter(
+    (id) =>
+      sourceInventoryById.get(id).publication.status === "retained-unpublished",
+  ),
+);
 const publishedIds = packageIds.filter((id) => !unpublishedProviderIds.has(id));
 const registryIds = registry.providers
   .map((entry) => entry.id)
   .sort((left, right) => left.localeCompare(right));
 const errors = [];
 const archiveReleaseTags = new Set();
+
+if (!sameSet(packageIds, inventoryIds)) {
+  errors.push(
+    `source inventory ids differ from package ids: expected ${packageIds.join(", ")}; got ${inventoryIds.join(", ")}`,
+  );
+}
+if (JSON.stringify(registry.inventory) !== JSON.stringify(sourceInventory.sources)) {
+  errors.push("registry inventory differs from source-inventory.json");
+}
 
 if (!sameSet(registryIds, publishedIds)) {
   errors.push(
@@ -104,6 +126,11 @@ for (const id of packageIds) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   if (manifest.id !== id) {
     errors.push(`${id}: manifest id is ${String(manifest.id)}`);
+  }
+  if (manifest.sourceType !== sourceInventoryById.get(id).sourceType) {
+    errors.push(
+      `${id}: manifest sourceType ${String(manifest.sourceType)} differs from inventory ${sourceInventoryById.get(id).sourceType}`,
+    );
   }
   if (unpublishedProviderIds.has(id)) {
     if (registryIds.includes(id)) errors.push(`${id}: unpublished provider is listed`);
@@ -208,6 +235,13 @@ for (const id of packageIds) {
     archiveManifest.version !== registryEntry.version
   ) {
     errors.push(`${id}: ZIP manifest identity differs from registry`);
+  }
+  const expectedInventory = {
+    schemaVersion: sourceInventory.schemaVersion,
+    ...sourceInventoryById.get(id),
+  };
+  if (JSON.stringify(archiveManifest.inventory) !== JSON.stringify(expectedInventory)) {
+    errors.push(`${id}: ZIP manifest inventory differs from source inventory`);
   }
   const providerCode = await archive.file("provider.js").async("string");
   if (!providerCode.includes("globalThis.__zrs_exports")) {

@@ -1,7 +1,7 @@
 {
   "id": "patentstar",
   "name": "PatentStar",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "sourceType": "patent",
   "description": "PatentStar patent search and detail lookup",
   "help": {

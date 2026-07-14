@@ -1,0 +1,45 @@
+{
+  "id": "iacr",
+  "name": "IACR ePrint Archive",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "IACR Cryptology ePrint Archive HTML search",
+  "help": {
+    "summary": "Search cryptography preprint metadata on the IACR Cryptology ePrint Archive through its public HTML search page.",
+    "summaryZh": "通过 IACR Cryptology ePrint Archive 的公开 HTML 检索页搜索密码学预印本元数据。",
+    "notes": [
+      "Use academic_search with platform=iacr after explicitly enabling this provider.",
+      "The provider parses IACR's HTML result cards and rejects challenge pages, unrecognized empty pages, and selector drift instead of reporting them as empty success.",
+      "Results include the ePrint identifier, last-updated date, category, abstract, landing page, and PDF URL when present.",
+      "This integration sends ordinary anonymous requests only and does not bypass access controls; users remain responsible for deciding whether and how to enable the source under applicable terms and rules."
+    ],
+    "notesZh": [
+      "显式启用此 provider 后，使用 academic_search 并指定 platform=iacr。",
+      "该 provider 解析 IACR 的 HTML 结果卡片；遇到挑战页、无法识别的空页面或选择器漂移时会明确报错，不会伪装成空结果成功。",
+      "结果会在可用时包含 ePrint 标识、最后更新日期、分类、摘要、落地页与 PDF URL。",
+      "本集成只发送普通匿名请求，不绕过访问控制；用户需自行判断是否以及如何依据适用条款与规则启用该源。"
+    ],
+    "examples": [
+      {
+        "title": "IACR cryptography preprints",
+        "titleZh": "IACR 密码学预印本检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "iacr",
+          "query": "zero knowledge proof",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://eprint.iacr.org/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": false }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 30,
+  "searchTimeoutMs": 20000
+}

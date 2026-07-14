@@ -1,0 +1,49 @@
+{
+  "id": "googlescholar",
+  "name": "Google Scholar",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "Google Scholar HTML metadata search",
+  "help": {
+    "summary": "Search scholarly metadata by parsing Google Scholar's HTML result pages, with year and author filters.",
+    "summaryZh": "通过解析 Google Scholar HTML 结果页检索学术元数据，支持年份与作者过滤。",
+    "notes": [
+      "Use academic_search with platform=googlescholar only after explicitly enabling this conservative HTML integration.",
+      "year accepts YYYY or YYYY-YYYY; author maps to Scholar's author field, and extra.language accepts a language tag such as en or zh-CN.",
+      "Books are filtered as in the adopted reference behavior; citation counts are read from the result actions when present.",
+      "Scholar can return throttling, challenge, consent, or structurally changed pages. These conditions are reported as explicit errors rather than empty success.",
+      "This provider does not rotate proxies, randomize identities, solve challenges, or bypass access controls. Users decide whether and how to enable it under applicable terms and rules."
+    ],
+    "notesZh": [
+      "仅在显式启用这一保守的 HTML 集成后，使用 academic_search 并指定 platform=googlescholar。",
+      "year 支持 YYYY 或 YYYY-YYYY；author 映射到 Scholar 作者字段，extra.language 支持 en、zh-CN 等语言标签。",
+      "按照移植参考行为过滤图书结果，并在结果操作区存在引用信息时读取引用次数。",
+      "Scholar 可能返回限流页、挑战页、同意页或结构已变化的页面；这些情况会明确报错，不会伪装成空结果成功。",
+      "此 provider 不轮换代理、不随机伪装身份、不求解挑战，也不绕过访问控制。用户需自行依据适用条款与规则决定是否以及如何启用。"
+    ],
+    "examples": [
+      {
+        "title": "Author and year filtered Scholar search",
+        "titleZh": "按作者与年份过滤的 Scholar 检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "googlescholar",
+          "query": "retrieval augmented generation",
+          "author": "Lewis",
+          "year": "2020-2025",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://scholar.google.com/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": false }
+  },
+  "maxResultsLimit": 20,
+  "rateLimitPerMinute": 6,
+  "searchTimeoutMs": 15000
+}

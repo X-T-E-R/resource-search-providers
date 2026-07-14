@@ -1,7 +1,7 @@
 {
   "id": "crossref",
   "name": "Crossref",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "sourceType": "academic",
   "description": "Crossref works search",
   "help": {

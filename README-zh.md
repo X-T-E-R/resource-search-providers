@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-`zotero-resource-search-mcp` 的官方外部 provider 仓库。
+[Paper Search CLI](https://github.com/X-T-E-R/paper-search-cli) 的官方外部搜索 provider 仓库。
 
 [English](./README.md)
 
@@ -8,32 +8,31 @@
 
 ## 这个仓库是干什么的
 
-这个仓库用来维护 Zotero 插件可安装的搜索源包。
+这个仓库用来维护 Paper Search CLI 可安装的搜索源包。
 
-对大多数用户来说，你真正需要记住的只有这个仓库地址：
+对大多数用户来说，需要使用下面的 registry 地址：
 
-`https://github.com/X-T-E-R/resource-search-providers`
+`https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json`
 
-把它填到插件里的 provider 仓库设置，然后点击 `Check registry` 就可以了。
-
-插件会自动拉取这里已经发布好的搜索源包。
+通过 CLI 把它添加为受信任的搜索 registry。registry 变更默认只生成计划，
+只有带上 `--apply` 才会写入。
 
 ---
 
-## 如果你是插件用户
+## 如果你是 Paper Search CLI 用户
 
 这个仓库主要用来：
 
 - 安装官方学术搜索源
 - 安装官方专利搜索源
-- 在不重装插件的情况下更新搜索源
+- 在不重装 CLI 的情况下更新搜索源
 
-在 `Zotero Resource Search MCP` 中：
-
-1. 打开插件设置
-2. 找到 provider 仓库地址输入框
-3. 填入 `https://github.com/X-T-E-R/resource-search-providers`
-4. 点击 `Check registry`
+```bash
+paper-search registries add official-search https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json --kind search
+paper-search registries add official-search https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json --kind search --apply
+paper-search providers available --json
+paper-search providers install <provider-id> --from official-search --apply --json
+```
 
 如果需要，你也可以直接去本仓库的 Releases 页面下载单独的 provider 包。
 
@@ -44,22 +43,52 @@
 <!-- published-providers:start -->
 | Provider | 类型 | 凭据 | 默认启用 |
 | --- | --- | --- | --- |
+| `acm` | 学术视图（复用 Crossref） | 可选联系邮箱 | 是；仅显式选择 |
 | `arxiv` | 学术 | 无 | 是 |
 | `biorxiv` | 学术 | 无 | 是 |
+| `core` | 学术 | 可选 CORE API Key | 是 |
 | `crossref` | 学术 | 可选联系邮箱 | 是 |
+| `dblp` | 学术 | 无 | 是 |
 | `europepmc` | 学术 | 无 | 是 |
+| `iacr` | 学术 | 无 | 否 |
+| `ieee` | 学术 | 必须配置 IEEE API Key | 否 |
 | `medrxiv` | 学术 | 无 | 是 |
+| `openaire` | 学术 | 可选 OpenAIRE API Key | 是 |
 | `openalex` | 学术 | 可选联系邮箱 | 是 |
+| `openreview` | 学术 | 公开 notes 无需凭据 | 是 |
 | `patentstar` | 专利 | 必须配置账号和密码 | 是，配置后可用 |
 | `pmc` | 学术 | 可选 NCBI API Key 与联系邮箱 | 是 |
 | `pubmed` | 学术 | 可选 NCBI API Key | 是 |
+| `sciencedirect` | 学术 | 必须配置 Elsevier API Key | 否 |
 | `scopus` | 学术 | 必须配置 Elsevier API Key | 否 |
 | `semantic` | 学术 | 可选 Semantic Scholar API Key | 是 |
+| `springer` | 学术 | 必须配置 Springer API Key；OA Key 可选 | 否 |
+| `usenix` | 学术视图（复用 DBLP） | 无 | 是；仅显式选择 |
 | `wos` | 学术 | 必须配置 Clarivate API Key | 是，配置后可用 |
 | `zjusummon` | 学术 | 无 | 是 |
 <!-- published-providers:end -->
 
 机器可读的实际发布清单以 registry 为准。需要凭据的源即使默认启用，在完成配置前仍会显示为不可用。
+
+“启用”不等于“默认进入 `platform=all`”。清单分别声明来源类型、领域、内容类型、访问类别和 `selection.defaultInAll`。默认聚合集合为 `arxiv`、`core`、`crossref`、`dblp`、`openaire`、`openalex`、`semantic`。生物医学等领域专用源和来源视图保持可显式选择，除非用户主动禁用。
+
+### 来源计数
+
+当前公开清单包含 **23 个检索入口**：
+
+- **21 个独立计数的检索来源**；
+- **2 个来源限定视图**：复用 Crossref 的 `acm`、复用 DBLP 的 `usenix`；
+- 合并共享传输基础设施后，共 **18 个服务族**。
+
+源码树共有 25 个入口。`cqvip` 与 `googlescholar` 因 HTML 发布检查尚不稳定而保留但未上架。运行 `npm run inventory` 可查看机器可读的计数与处置状态。
+
+[`source-inventory.json`](./source-inventory.json) 是来源清单的唯一事实来源。构建时会把已发布与保留声明写入 `registry.json`，并把对应声明注入各 provider 包。别名不增加 provider 或来源数量；CLI 可以通过既有分层配置继续加入或排除来源，但来源视图永不进入 `platform=all`，需要其限定行为时显式选择视图 id。
+
+### 材料来源边界
+
+以上计数只覆盖检索入口。Unpaywall 作为 DOI / 开放获取材料解析器在独立仓库
+中发布。Wiley TDM 与 Sci-Hub 仅记录为未来材料来源候选，本仓库不实现它们，
+也不把它们计入检索来源。材料解析器、下载器与提取器必须维持独立清单。
 
 ---
 
@@ -76,19 +105,25 @@
 1. 新增或修改 provider 源码
 2. 提交 Pull Request，由只读 CI 完整验证发布构建
 3. 合并到稳定发布分支 `main`
-4. GitHub Actions 发布已验证的 release 资产，供插件自动下载
+4. GitHub Actions 发布已验证的 release 资产，供 Paper Search CLI 使用
 
-如何编写 provider，请看主插件仓库中的 [Provider SDK 文档](https://github.com/X-T-E-R/zotero-resource-search-mcp/blob/main/docs/development/provider-sdk.md)。
+provider 运行时、安装和包格式请参阅
+[Paper Search CLI provider 指南](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers)。
 
 ---
 
 ## 未上架（unpublished）源
 
-`scripts/build-providers.mjs` 中的 `unpublishedProviderIds` 会排除部分包，使其不出现在发布的 `registry.json` 中，但源码仍保留在仓库内。
+`source-inventory.json` 使用 `retained-unpublished` 标记暂未上架的入口。它们仍会出现在 registry 的 inventory 中，但不会生成可安装的 provider 归档。
 
-当前未上架：**cqvip（维普）** — 因站点 WAF 收紧（匿名请求常返回 HTTP
+当前未上架：
+
+- **cqvip（维普）** — 因站点 WAF 收紧（匿名请求常返回 HTTP
 412）而临时下架。复上架前必须验证稳定的 session 建立流程、持续维护的选择器
 夹具、明确的失败类型、已声明的速率限制，以及针对当前站点行为的在线验证。
+- **googlescholar** — 在保存的选择器/挑战页夹具和可选在线发布检查证明 HTML 合约稳定前保留但不上架。
+
+这些是技术发布状态，不是法律判断。清单只报告端点、配置、出处与观测到的可用状态。用户自行选择启用的来源，并判断当地法律、机构协议、来源条款和版权规则是否适用于自己的使用；项目不提供特定司法辖区的合法性或授权保证。
 
 ---
 
@@ -105,7 +140,8 @@ provider 包会通过 CI 自动构建。每个不可变的
 
 构建脚本会固定 ZIP 元数据，registry 也会记录每个归档的 SHA-256。发布前运行
 `npm run verify:release`，可依次完成类型检查、构建、包身份与哈希校验、
-保留旧 registry 的离线夹具验证，并比较两次独立构建是否字节一致。CI 会设置
+新增 provider 的请求映射/规范化/失败夹具验证、保留旧 registry 的离线夹具验证，
+并比较两次独立构建是否字节一致。CI 会设置
 `PROVIDER_ARCHIVE_RELEASE_TAG`；本地构建默认使用不会发布的
 `provider-archives-local` 标签，也可显式覆盖。
 手动发布只允许从 `main` 运行。npm package 保持 `private`，分发渠道是 GitHub

@@ -1,0 +1,57 @@
+{
+  "id": "sciencedirect",
+  "name": "ScienceDirect",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "Elsevier ScienceDirect metadata search",
+  "help": {
+    "summary": "Search ScienceDirect publication metadata through Elsevier's API, with author, year, paging, and date sorting support.",
+    "summaryZh": "通过 Elsevier API 检索 ScienceDirect 出版物元数据，支持作者、年份、分页和按日期排序。",
+    "notes": [
+      "Use academic_search with platform=sciencedirect.",
+      "apiKey is required and must be entitled for the ScienceDirect Search API; Scopus access does not imply ScienceDirect access.",
+      "The provider is disabled by default until its provider-scoped apiKey is configured and the source is explicitly enabled.",
+      "year accepts a single year or range, author maps to the ScienceDirect authors filter, and citations sorting falls back to relevance because this endpoint exposes relevance/date sorting.",
+      "This provider returns metadata only and does not retrieve articles or download files."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=sciencedirect。",
+      "必须配置 apiKey，且该密钥需要具备 ScienceDirect Search API 产品权限；可访问 Scopus 不代表可访问 ScienceDirect。",
+      "该源默认禁用；请先配置本源专属的 apiKey，再显式启用。",
+      "year 支持单年或区间，author 会映射到 ScienceDirect 的作者过滤；该端点只提供相关度/日期排序，因此 citations 排序会回退为相关度。",
+      "本 provider 仅返回元数据，不获取文章详情，也不下载文件。"
+    ],
+    "examples": [
+      {
+        "title": "ScienceDirect metadata search",
+        "titleZh": "ScienceDirect 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "sciencedirect",
+          "query": "solid state batteries",
+          "author": "John Goodenough",
+          "year": "2020-2025",
+          "sortBy": "date",
+          "maxResults": 10
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.2.0",
+  "permissions": {
+    "urls": ["https://api.elsevier.com/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": false },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "required": true,
+      "label": "Elsevier API Key",
+      "labelZh": "Elsevier API 密钥",
+      "secret": true
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 600
+}

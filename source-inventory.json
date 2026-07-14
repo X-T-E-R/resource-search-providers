@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "acm",
+      "kind": "search",
+      "entryKind": "view",
+      "backingSourceIds": ["org.crossref.works"],
+      "serviceFamily": "org.crossref.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["computer-science"],
+      "contentKinds": ["conference-paper", "journal-article"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/ACMSearcher.ts"]
+      }
+    },
+    {
+      "id": "arxiv",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.arxiv.papers",
+      "serviceFamily": "org.arxiv.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "biorxiv",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.biorxiv.preprints",
+      "serviceFamily": "org.rxiv.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["life-sciences"],
+      "contentKinds": ["preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "core",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.core.works",
+      "serviceFamily": "org.core.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["journal-article", "repository-record"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/CORESearcher.ts"]
+      }
+    },
+    {
+      "id": "cqvip",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "cn.cqvip.journals",
+      "serviceFamily": "cn.cqvip.web",
+      "transport": "html",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["journal-article"],
+      "access": ["session-gated"],
+      "selection": { "defaultInAll": false },
+      "publication": {
+        "status": "retained-unpublished",
+        "blockers": [
+          "Anonymous session initialization frequently returns HTTP 412; selector and live-session release checks are not stable."
+        ]
+      }
+    },
+    {
+      "id": "crossref",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.crossref.works",
+      "serviceFamily": "org.crossref.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "conference-paper", "journal-article"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "dblp",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.dblp.publications",
+      "serviceFamily": "org.dblp.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["computer-science"],
+      "contentKinds": ["conference-paper", "journal-article"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/DBLPSearcher.ts"]
+      }
+    },
+    {
+      "id": "europepmc",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.europepmc.publications",
+      "serviceFamily": "org.europepmc.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["biomedicine", "life-sciences"],
+      "contentKinds": ["journal-article", "preprint", "repository-record"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "aliases": ["europe_pmc"],
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "googlescholar",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.google.scholar",
+      "serviceFamily": "com.google.scholar-web",
+      "transport": "html",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "conference-paper", "journal-article", "preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "aliases": ["google_scholar", "scholar"],
+      "publication": {
+        "status": "retained-unpublished",
+        "blockers": [
+          "HTML challenge and result selectors require stable captured fixtures plus an opt-in live release check."
+        ]
+      },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/GoogleScholarSearcher.ts"]
+      }
+    },
+    {
+      "id": "iacr",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.iacr.eprint",
+      "serviceFamily": "org.iacr.eprint-web",
+      "transport": "html",
+      "sourceType": "academic",
+      "domains": ["computer-science", "cryptography"],
+      "contentKinds": ["preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/IACRSearcher.ts"]
+      }
+    },
+    {
+      "id": "ieee",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.ieee.xplore",
+      "serviceFamily": "org.ieee.xplore-api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["computer-science", "engineering"],
+      "contentKinds": ["conference-paper", "journal-article"],
+      "access": ["credentialed"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/IEEESearcher.ts"]
+      }
+    },
+    {
+      "id": "medrxiv",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.medrxiv.preprints",
+      "serviceFamily": "org.rxiv.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["biomedicine"],
+      "contentKinds": ["preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "openaire",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "eu.openaire.research-products",
+      "serviceFamily": "eu.openaire.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["conference-paper", "journal-article", "repository-record"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/OpenAIRESearcher.ts"]
+      }
+    },
+    {
+      "id": "openalex",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.openalex.works",
+      "serviceFamily": "org.openalex.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "conference-paper", "journal-article", "preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "openreview",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "net.openreview.notes",
+      "serviceFamily": "net.openreview.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["computer-science"],
+      "contentKinds": ["conference-paper", "preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/OpenReviewSearcher.ts"]
+      }
+    },
+    {
+      "id": "patentstar",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.patentstar.patents",
+      "serviceFamily": "com.patentstar.api",
+      "transport": "api",
+      "sourceType": "patent",
+      "domains": ["patents"],
+      "contentKinds": ["patent"],
+      "access": ["credentialed", "session-gated"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "pmc",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "gov.ncbi.pmc",
+      "serviceFamily": "gov.ncbi.eutils",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["biomedicine", "life-sciences"],
+      "contentKinds": ["journal-article", "repository-record"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "aliases": ["pubmed_central"],
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "pubmed",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "gov.ncbi.pubmed",
+      "serviceFamily": "gov.ncbi.eutils",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["biomedicine", "life-sciences"],
+      "contentKinds": ["journal-article"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "sciencedirect",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.elsevier.sciencedirect",
+      "serviceFamily": "com.elsevier.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "journal-article"],
+      "access": ["credentialed", "institutional"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/ScienceDirectSearcher.ts"]
+      }
+    },
+    {
+      "id": "scopus",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.elsevier.scopus",
+      "serviceFamily": "com.elsevier.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "conference-paper", "journal-article"],
+      "access": ["credentialed", "institutional"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "semantic",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "org.semanticscholar.papers",
+      "serviceFamily": "org.semanticscholar.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["conference-paper", "journal-article", "preprint"],
+      "access": ["public"],
+      "selection": { "defaultInAll": true },
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "springer",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.springernature.metadata",
+      "serviceFamily": "com.springernature.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "journal-article"],
+      "access": ["credentialed"],
+      "selection": { "defaultInAll": false },
+      "aliases": ["springerlink"],
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/SpringerSearcher.ts"]
+      }
+    },
+    {
+      "id": "usenix",
+      "kind": "search",
+      "entryKind": "view",
+      "backingSourceIds": ["org.dblp.publications"],
+      "serviceFamily": "org.dblp.api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["computer-science"],
+      "contentKinds": ["conference-paper"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" },
+      "provenance": {
+        "reference": "dr-dumpling-paper-search-cli",
+        "revision": "d2026493d0ddb58639d9d13edbab5a13768869a5",
+        "paths": ["src/platforms/USENIXSearcher.ts"]
+      }
+    },
+    {
+      "id": "wos",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "com.clarivate.web-of-science",
+      "serviceFamily": "com.clarivate.wos-api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["conference-paper", "journal-article"],
+      "access": ["credentialed", "institutional"],
+      "selection": { "defaultInAll": false },
+      "aliases": ["webofscience"],
+      "publication": { "status": "published" }
+    },
+    {
+      "id": "zjusummon",
+      "kind": "search",
+      "entryKind": "source",
+      "sourceId": "cn.zju.summon",
+      "serviceFamily": "cn.zju.summon-api",
+      "transport": "api",
+      "sourceType": "academic",
+      "domains": ["multidisciplinary"],
+      "contentKinds": ["book", "conference-paper", "journal-article"],
+      "access": ["public"],
+      "selection": { "defaultInAll": false },
+      "publication": { "status": "published" }
+    }
+  ]
+}

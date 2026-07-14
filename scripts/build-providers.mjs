@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import JSZip from "jszip";
+import { loadSourceInventory } from "./source-inventory.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -14,9 +15,10 @@ const distDir = process.env.PROVIDER_DIST_DIR
 const registryPath = process.env.PROVIDER_REGISTRY_PATH
   ? path.resolve(process.env.PROVIDER_REGISTRY_PATH)
   : path.join(root, "registry.json");
-const unpublishedProviderIds = new Set(["cqvip"]);
-// cqvip stays unpublished until stable sessions, maintained selector fixtures,
-// typed failures, declared rate limits, and live validation are all verified.
+const {
+  inventory: sourceInventory,
+  byId: sourceInventoryById,
+} = loadSourceInventory(root);
 const repoUrl =
   process.env.PROVIDER_REPO_URL ||
   "https://github.com/X-T-E-R/resource-search-providers";
@@ -71,6 +73,20 @@ const allIds = fs
   .readdirSync(packagesDir)
   .filter((entry) => fs.statSync(path.join(packagesDir, entry)).isDirectory())
   .sort((left, right) => left.localeCompare(right));
+const inventoryIds = [...sourceInventoryById.keys()].sort((left, right) =>
+  left.localeCompare(right),
+);
+if (JSON.stringify(allIds) !== JSON.stringify(inventoryIds)) {
+  throw new Error(
+    `Provider packages differ from source inventory: packages=${allIds.join(", ")}; inventory=${inventoryIds.join(", ")}`,
+  );
+}
+const unpublishedProviderIds = new Set(
+  inventoryIds.filter(
+    (id) =>
+      sourceInventoryById.get(id).publication.status === "retained-unpublished",
+  ),
+);
 const ids = allIds.filter((id) => !unpublishedProviderIds.has(id));
 
 for (const id of unpublishedProviderIds) {
@@ -80,7 +96,7 @@ for (const id of unpublishedProviderIds) {
   console.log(`[build-providers] skipped unpublished provider ${id}`);
 }
 
-const registry = { providers: [] };
+const registry = { providers: [], inventory: sourceInventory.sources };
 const manifestIds = new Set();
 
 for (const id of ids) {
@@ -92,11 +108,24 @@ for (const id of ids) {
       `Provider directory ${id} contains manifest id ${String(manifest.id)}`,
     );
   }
+  const inventoryEntry = sourceInventoryById.get(id);
+  if (manifest.sourceType !== inventoryEntry.sourceType) {
+    throw new Error(
+      `${id}: manifest sourceType ${String(manifest.sourceType)} differs from inventory ${inventoryEntry.sourceType}`,
+    );
+  }
   if (manifestIds.has(manifest.id)) {
     throw new Error(`Duplicate provider manifest id: ${manifest.id}`);
   }
   manifestIds.add(manifest.id);
-  const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+  const packagedManifest = {
+    ...manifest,
+    inventory: {
+      schemaVersion: sourceInventory.schemaVersion,
+      ...inventoryEntry,
+    },
+  };
+  const manifestText = `${JSON.stringify(packagedManifest, null, 2)}\n`;
 
   const result = await esbuild.build({
     entryPoints: [entry],

@@ -1,0 +1,59 @@
+{
+  "id": "acm",
+  "name": "ACM (Crossref-backed)",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "ACM-scoped metadata view backed by Crossref",
+  "help": {
+    "summary": "Search a Crossref-backed view restricted to ACM's 10.1145 DOI prefix. This is a logical ACM entry, not an independent ACM database connection.",
+    "summaryZh": "检索由 Crossref 提供、限定 ACM 10.1145 DOI 前缀的元数据视图；这是一个 ACM 逻辑入口，并非对独立 ACM 数据库的连接。",
+    "notes": [
+      "Use academic_search with platform=acm.",
+      "Requests go only to the Crossref works API and use the prefix:10.1145 filter; results are also checked for that DOI prefix before being returned.",
+      "This provider shares the Crossref upstream backend. It is available for explicit selection but excluded from platform=all so Crossref is not queried twice.",
+      "year maps to Crossref publication-date filters; date and citation sorting map to Crossref fields.",
+      "Configuring mailto is recommended for polite Crossref API access. Returned ACM Digital Library URLs are metadata links only; this provider does not download or parse full text."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=acm。",
+      "网络请求仅发送到 Crossref works API，并使用 prefix:10.1145 过滤；返回前还会再次核验 DOI 前缀。",
+      "本 provider 与 crossref 共用同一个 Crossref 上游；可显式选择，但不进入 platform=all，避免重复查询 Crossref。",
+      "year 会映射为 Crossref 出版日期过滤，日期与被引排序会映射为 Crossref 字段。",
+      "建议配置 mailto，以更规范地访问 Crossref API。返回的 ACM Digital Library URL 仅为元数据链接；本 provider 不下载或解析全文。"
+    ],
+    "examples": [
+      {
+        "title": "ACM-scoped Crossref metadata search",
+        "titleZh": "限定 ACM 的 Crossref 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "acm",
+          "query": "operating systems security",
+          "year": "2023-2025",
+          "maxResults": 20
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://api.crossref.org/*"]
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "label": "Enabled",
+      "labelZh": "启用"
+    },
+    "mailto": {
+      "type": "string",
+      "default": "",
+      "label": "Crossref Contact Email",
+      "labelZh": "Crossref 联系邮箱",
+      "placeholder": "you@example.com"
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 120
+}

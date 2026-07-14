@@ -1,7 +1,7 @@
 {
   "id": "wos",
   "name": "Web of Science",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "sourceType": "academic",
   "description": "Clarivate WoS Starter API",
   "help": {

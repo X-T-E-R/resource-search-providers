@@ -1,0 +1,52 @@
+{
+  "id": "openaire",
+  "name": "OpenAIRE",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "OpenAIRE research products metadata search",
+  "help": {
+    "summary": "Search OpenAIRE research-product metadata through the JSON Graph API v3, with optional bearer-token authentication.",
+    "summaryZh": "通过 OpenAIRE JSON Graph API v3 检索研究成果元数据，支持可选 Bearer Token 认证。",
+    "notes": [
+      "Use academic_search with platform=openaire.",
+      "apiKey is optional; anonymous public API access remains available where the endpoint permits it.",
+      "A single year is sent as the Graph API publicationYear filter.",
+      "Landing and PDF locations are returned as metadata only; this provider does not download or parse documents."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=openaire。",
+      "apiKey 为可选项；在端点允许时仍可匿名访问公共 API。",
+      "单个年份会作为 Graph API 的 publicationYear 过滤条件发送。",
+      "落地页与 PDF 位置仅作为元数据返回；本 provider 不下载或解析文档。"
+    ],
+    "examples": [
+      {
+        "title": "OpenAIRE research-products search",
+        "titleZh": "OpenAIRE 研究成果检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "openaire",
+          "query": "open science infrastructure",
+          "year": "2024",
+          "maxResults": 20
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://api.openaire.eu/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": true },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "label": "OpenAIRE API Key",
+      "labelZh": "OpenAIRE API 密钥",
+      "secret": true
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 60
+}

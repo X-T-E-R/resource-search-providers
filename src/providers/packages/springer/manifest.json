@@ -1,0 +1,67 @@
+{
+  "id": "springer",
+  "name": "Springer Nature",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "Springer Nature metadata search",
+  "help": {
+    "summary": "Search Springer Nature metadata with author, publication, year, subject, type, paging, and optional open-access endpoint selection.",
+    "summaryZh": "检索 Springer Nature 元数据，支持作者、出版物、年份、主题、类型、分页和可选的开放获取端点。",
+    "notes": [
+      "Use academic_search with platform=springer.",
+      "apiKey is required; the provider is disabled by default until its provider-scoped key is configured and the source is explicitly enabled.",
+      "author and year map to Springer name/year query clauses; extra.journal, extra.subject, and extra.type add pub, subject, and type clauses.",
+      "Set extra.openAccess=true to query the Springer Nature OpenAccess API; openAccessApiKey is optional and falls back to apiKey.",
+      "This provider performs metadata search only and does not retrieve full text or download files."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=springer。",
+      "必须配置 apiKey；该源默认禁用，请先配置本源专属密钥，再显式启用。",
+      "author 和 year 会映射到 Springer 的 name/year 查询子句；extra.journal、extra.subject 和 extra.type 分别添加 pub、subject 和 type 子句。",
+      "设置 extra.openAccess=true 可查询 Springer Nature OpenAccess API；openAccessApiKey 为可选配置，未配置时回退使用 apiKey。",
+      "本 provider 只执行元数据检索，不获取全文，也不下载文件。"
+    ],
+    "examples": [
+      {
+        "title": "Springer metadata search",
+        "titleZh": "Springer 元数据检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "springer",
+          "query": "graph neural networks",
+          "author": "Thomas Kipf",
+          "year": "2020-2025",
+          "maxResults": 10,
+          "extra": {
+            "type": "Journal"
+          }
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://api.springernature.com/*"]
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "default": false },
+    "apiKey": {
+      "type": "string",
+      "default": "",
+      "required": true,
+      "label": "Springer Nature API Key",
+      "labelZh": "Springer Nature API 密钥",
+      "secret": true
+    },
+    "openAccessApiKey": {
+      "type": "string",
+      "default": "",
+      "label": "OpenAccess API Key",
+      "labelZh": "开放获取 API 密钥",
+      "secret": true,
+      "advanced": true
+    }
+  },
+  "maxResultsLimit": 100,
+  "rateLimitPerMinute": 3
+}

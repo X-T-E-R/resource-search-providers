@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-Official external provider repository for `zotero-resource-search-mcp`.
+Official external search-provider repository for [Paper Search CLI](https://github.com/X-T-E-R/paper-search-cli).
 
 [简体中文](./README-zh.md)
 
@@ -8,32 +8,31 @@ Official external provider repository for `zotero-resource-search-mcp`.
 
 ## What This Repository Is For
 
-This repository contains installable search-source packages used by the Zotero plugin.
+This repository contains installable search-source packages used by Paper Search CLI.
 
-For most users, the only thing you need is this repository URL:
+For most users, the registry URL is:
 
-`https://github.com/X-T-E-R/resource-search-providers`
+`https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json`
 
-Paste it into the plugin's provider repository setting, then click `Check registry`.
-
-The plugin will fetch the latest published provider packages automatically.
+Add it as a trusted search registry with the CLI. Registry changes are planned
+until `--apply` is supplied.
 
 ---
 
-## For Plugin Users
+## For Paper Search CLI Users
 
 Use this repository when you want to:
 
 - install official academic sources
 - install official patent sources
-- receive source updates without reinstalling the whole plugin
+- receive source updates without reinstalling the CLI
 
-In `Zotero Resource Search MCP`:
-
-1. Open plugin settings
-2. Find the provider repository field
-3. Paste `https://github.com/X-T-E-R/resource-search-providers`
-4. Click `Check registry`
+```bash
+paper-search registries add official-search https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json --kind search
+paper-search registries add official-search https://github.com/X-T-E-R/resource-search-providers/releases/download/providers-registry-latest/registry.json --kind search --apply
+paper-search providers available --json
+paper-search providers install <provider-id> --from official-search --apply --json
+```
 
 You can also install individual provider packages from this repository's Releases page if needed.
 
@@ -44,17 +43,27 @@ You can also install individual provider packages from this repository's Release
 <!-- published-providers:start -->
 | Provider | Type | Credentials | Enabled by default |
 | --- | --- | --- | --- |
+| `acm` | Academic view (Crossref-backed) | Optional contact email | Yes; explicit selection only |
 | `arxiv` | Academic | None | Yes |
 | `biorxiv` | Academic | None | Yes |
+| `core` | Academic | Optional CORE API key | Yes |
 | `crossref` | Academic | Optional contact email | Yes |
+| `dblp` | Academic | None | Yes |
 | `europepmc` | Academic | None | Yes |
+| `iacr` | Academic | None | No |
+| `ieee` | Academic | IEEE API key required | No |
 | `medrxiv` | Academic | None | Yes |
+| `openaire` | Academic | Optional OpenAIRE API key | Yes |
 | `openalex` | Academic | Optional contact email | Yes |
+| `openreview` | Academic | None for public notes | Yes |
 | `patentstar` | Patent | Login name and password required | Yes, usable after configuration |
 | `pmc` | Academic | Optional NCBI API key and contact email | Yes |
 | `pubmed` | Academic | Optional NCBI API key | Yes |
+| `sciencedirect` | Academic | Elsevier API key required | No |
 | `scopus` | Academic | Elsevier API key required | No |
 | `semantic` | Academic | Optional Semantic Scholar API key | Yes |
+| `springer` | Academic | Springer API key required; OA key optional | No |
+| `usenix` | Academic view (DBLP-backed) | None | Yes; explicit selection only |
 | `wos` | Academic | Clarivate API key required | Yes, usable after configuration |
 | `zjusummon` | Academic | None | Yes |
 <!-- published-providers:end -->
@@ -62,6 +71,41 @@ You can also install individual provider packages from this repository's Release
 The registry is the machine-readable source of truth. Packages that require credentials
 remain unavailable until those values are configured, even when their enabled setting
 defaults to yes.
+
+Enabled does not mean included in `platform=all`. The inventory separately declares
+the source type, domains, content kinds, access classes, and `selection.defaultInAll`.
+The default aggregate set is `arxiv`, `core`, `crossref`, `dblp`, `openaire`,
+`openalex`, and `semantic`. Domain-specific biomedical sources and source-backed
+views remain available by explicit provider id unless the user disables them.
+
+### Source counts
+
+The published catalogue currently contains **23 search entries**:
+
+- **21 independently counted search sources**;
+- **2 source-specific views**: `acm` over Crossref and `usenix` over DBLP;
+- **18 service families**, after grouping APIs that share transport
+  infrastructure.
+
+The source tree contains 25 entries in total. `cqvip` and `googlescholar` are
+retained but unpublished while their HTML release checks remain unstable. Run
+`npm run inventory` for the machine-readable counts and dispositions.
+
+[`source-inventory.json`](./source-inventory.json) is the inventory authority.
+Builds copy its published and retained declarations into `registry.json` and
+inject the matching declaration into each provider package. Aliases never add a
+provider or source count. The CLI may further include or exclude sources through
+its existing layered configuration, but views never enter `platform=all`; select
+a view by id when its narrower behaviour is wanted.
+
+### Material-source boundary
+
+These counts cover search entries only. Unpaywall is distributed separately as
+a DOI/open-access material resolver. Wiley TDM and Sci-Hub are recorded as
+future material-source candidates, not search providers, and are not
+implemented by this repository. Material resolvers/downloaders and extractors
+must remain in their own inventories and never increase the search-source
+count.
 
 ---
 
@@ -78,20 +122,33 @@ The publish flow is:
 1. add or update provider source
 2. open a pull request; read-only CI verifies the complete release build
 3. merge to `main`, the stable publication channel
-4. GitHub Actions publishes the verified release assets for the plugin to consume
+4. GitHub Actions publishes the verified release assets for Paper Search CLI to consume
 
-Provider authoring details: see the main plugin repo's [Provider SDK](https://github.com/X-T-E-R/zotero-resource-search-mcp/blob/main/docs/development/provider-sdk.md).
+Provider runtime, installation, and package details are documented in the
+[Paper Search CLI provider guide](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers).
 
 ---
 
 ## Unpublished providers
 
-`scripts/build-providers.mjs` maintains an `unpublishedProviderIds` list. Listed ids are skipped when generating release `registry.json`, but their source remains in the repo.
+`source-inventory.json` marks retained entries as `retained-unpublished`. They
+remain visible in the registry inventory but are skipped when generating
+installable provider archives.
 
-Currently unpublished: **cqvip** — temporarily delisted while the site WAF
+Currently unpublished:
+
+- **cqvip** — temporarily delisted while the site WAF
 blocks anonymous session setup (often HTTP 412). Re-listing requires reliable
 session establishment, maintained selector fixtures, typed failure handling,
 declared rate limits, and live validation against the current site behavior.
+- **googlescholar** — retained until captured selector/challenge fixtures and an
+  opt-in live release check demonstrate a stable HTML contract.
+
+These are technical publication states, not legal decisions. This catalogue
+reports endpoints, configuration, provenance, and observed availability. Users
+choose which sources to enable and determine which laws, institutional
+agreements, provider terms, and copyright rules apply to their use. The project
+does not make jurisdiction-specific legality or authorization guarantees.
 
 ---
 
@@ -110,8 +167,9 @@ the mutable release.
 
 Builds use stable ZIP metadata and registry entries include each archive's SHA-256. Run
 `npm run verify:release` before publishing to typecheck, build, verify package identity
-and hashes, verify a retained-old-registry fixture, and compare two independent
-builds for byte reproducibility. CI sets `PROVIDER_ARCHIVE_RELEASE_TAG`; local
+and hashes, run adopted-provider request/normalization/failure fixtures, verify
+a retained-old-registry fixture, and compare two independent builds for byte
+reproducibility. CI sets `PROVIDER_ARCHIVE_RELEASE_TAG`; local
 builds use the non-published `provider-archives-local` tag unless it is overridden.
 Manual publication runs are restricted to `main`. The npm package remains
 `private`; distribution is through GitHub release assets, not npm.

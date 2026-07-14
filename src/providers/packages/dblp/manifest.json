@@ -1,0 +1,53 @@
+{
+  "id": "dblp",
+  "name": "DBLP",
+  "version": "1.0.0",
+  "sourceType": "academic",
+  "description": "DBLP computer-science bibliography search",
+  "help": {
+    "summary": "Search the public DBLP computer-science bibliography API without credentials, with paging and source-specific metadata filters.",
+    "summaryZh": "无需凭据即可检索公开的 DBLP 计算机科学文献目录 API，支持分页和来源特定的元数据过滤。",
+    "notes": [
+      "Use academic_search with platform=dblp.",
+      "author maps to DBLP's author query syntax; a single four-digit year is appended to the DBLP query.",
+      "extra.journal and extra.venue append source-specific venue terms to the query.",
+      "DBLP supplies bibliographic metadata and electronic-edition links; this provider does not download or parse full text."
+    ],
+    "notesZh": [
+      "使用 academic_search，并指定 platform=dblp。",
+      "author 会映射为 DBLP 作者查询语法；单个四位年份会追加到 DBLP 查询中。",
+      "extra.journal 和 extra.venue 可把来源特定的出版物或会议名称追加到查询中。",
+      "DBLP 提供书目元数据和电子版本链接；本 provider 不下载或解析全文。"
+    ],
+    "examples": [
+      {
+        "title": "DBLP conference bibliography search",
+        "titleZh": "DBLP 会议文献检索",
+        "tool": "academic_search",
+        "arguments": {
+          "platform": "dblp",
+          "query": "retrieval augmented generation",
+          "year": "2024",
+          "extra": {
+            "venue": "SIGIR"
+          },
+          "maxResults": 20
+        }
+      }
+    ]
+  },
+  "minPluginVersion": "0.1.0",
+  "permissions": {
+    "urls": ["https://dblp.org/*"]
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "label": "Enabled",
+      "labelZh": "启用"
+    }
+  },
+  "maxResultsLimit": 1000,
+  "rateLimitPerMinute": 60
+}
