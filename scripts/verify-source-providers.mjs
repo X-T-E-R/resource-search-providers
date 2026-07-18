@@ -222,7 +222,7 @@ const successCases = {
   openaire: {
     config: { apiKey: "fixture-openaire-token" },
     response: ok({
-      header: { numFound: 1, page: 1, pageSize: 10 },
+      header: { numFound: 2, page: 1, pageSize: 10 },
       results: [
         {
           id: "openaire::fixture",
@@ -235,6 +235,15 @@ const successCases = {
             accessRight: { label: "OPEN" },
           },
         },
+        {
+          id: "dedup_wf_002::null-pids-fixture",
+          mainTitle: "OpenAIRE record without persistent identifiers",
+          pids: null,
+          bestAccessRight: { label: "Open Access" },
+          instances: {
+            urls: ["https://example.org/openaire-null-pids"],
+          },
+        },
       ],
     }),
     assertCall(call, result) {
@@ -242,6 +251,10 @@ const successCases = {
       assert.equal(call.options.headers.Authorization, "Bearer fixture-openaire-token");
       assert.equal(result.items[0].DOI, "10.1000/openaire");
       assert.equal(result.items[0].url, "https://example.org/openaire-fixture");
+      assert.equal(result.items[1].sourceId, "dedup_wf_002::null-pids-fixture");
+      assert.equal(result.items[1].DOI, undefined);
+      assert.equal(result.items[1].url, "https://example.org/openaire-null-pids");
+      assert.equal(result.items[1].rights, "Open Access");
     },
   },
   openreview: {

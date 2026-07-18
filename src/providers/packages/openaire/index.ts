@@ -50,7 +50,7 @@ interface OpenAireProduct {
   };
 }
 
-type OneOrMany<T> = T | T[];
+type OneOrMany<T> = T | T[] | null;
 
 export function createProvider(api: ProviderAPI) {
   return {
@@ -194,7 +194,7 @@ function parseResult(product: OpenAireProduct): ResourceItem | null {
 }
 
 function asArray<T>(value: OneOrMany<T> | undefined): T[] {
-  if (value === undefined) return [];
+  if (value == null) return [];
   return Array.isArray(value) ? value : [value];
 }
 
