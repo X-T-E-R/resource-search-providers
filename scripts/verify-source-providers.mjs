@@ -158,7 +158,7 @@ const successCases = {
       ],
     }),
     assertCall(call) {
-      assert.equal(call.url, "https://api.core.ac.uk/v3/search/works");
+      assert.equal(call.url, "https://api.core.ac.uk/v3/search/works/");
       assert.equal(call.options.params.q, "fixture query");
     },
   },

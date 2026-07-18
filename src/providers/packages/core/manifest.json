@@ -1,7 +1,7 @@
 {
   "id": "core",
   "name": "CORE",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sourceType": "academic",
   "description": "CORE research works metadata search",
   "help": {
