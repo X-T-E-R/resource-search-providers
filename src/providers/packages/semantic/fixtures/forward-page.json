@@ -1,0 +1,16 @@
+{
+  "offset": 4,
+  "data": [
+    {
+      "citingPaper": {
+        "paperId": "3333333333333333333333333333333333333333",
+        "title": "Forward fixture paper",
+        "venue": "Fixture Conference",
+        "year": 2025,
+        "citationCount": 3,
+        "authors": [{ "name": "Katherine Johnson" }],
+        "externalIds": { "DOI": "10.1000/forward.1" }
+      }
+    }
+  ]
+}

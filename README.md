@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-Official external search-provider repository for [Paper Search CLI](https://github.com/X-T-E-R/paper-search-cli).
+Official external search-provider repository for [NB Paper Search](https://github.com/X-T-E-R/nb-paper-search).
 
 [简体中文](./README-zh.md)
 
@@ -8,7 +8,7 @@ Official external search-provider repository for [Paper Search CLI](https://gith
 
 ## What This Repository Is For
 
-This repository contains installable search-source packages used by Paper Search CLI.
+This repository contains installable search-source packages used by NB Paper Search.
 
 For most users, the registry URL is:
 
@@ -19,7 +19,7 @@ until `--apply` is supplied.
 
 ---
 
-## For Paper Search CLI Users
+## For NB Paper Search Users
 
 Use this repository when you want to:
 
@@ -72,13 +72,43 @@ The registry is the machine-readable source of truth. Packages that require cred
 remain unavailable until those values are configured, even when their enabled setting
 defaults to yes.
 
+### Citation graph support
+
+Citation expansion is a provider capability, separate from search classification,
+presets, and the enabled-by-default setting. The independent `semantic` provider
+currently declares `citationGraph` support in both directions:
+
+- `backward` follows references cited by the seed paper;
+- `forward` follows papers that cite the seed paper.
+
+It accepts an exact `semantic`, `doi`, or `arxiv` identifier and requests at most
+100 relations per provider page. Public requests need no provider-specific value:
+`enabled` defaults to true, the Semantic Scholar API key is optional, and there
+is no separate citation-graph credential or feature switch. The package must
+still be installed, valid, and enabled before NB Paper Search can use it.
+
+Install the provider, inspect a write-free plan, and then start a bounded run:
+
+```bash
+paper-search providers install semantic --from official-search --apply --json
+paper-search citation plan --doi "10.1145/3290605.3300233" --provider semantic --direction backward --direction forward
+paper-search citation run --doi "10.1145/3290605.3300233" --provider semantic --direction backward --direction forward --depth 1 --max-nodes 100 --max-edges 200
+```
+
+Replace the example DOI with the exact identifier for the seed paper. `citation
+plan` validates provider eligibility, identifiers, directions, and limits without
+network access or writes. `citation run` calls the provider and stores a durable,
+resumable checkpoint. Membership in `general`, a category, or literal `all` does
+not imply `citationGraph` support; citation expansion discovers eligible providers
+from installed provider manifests.
+
 Classification, configuration, and execution are separate. The inventory declares
 source type, domains, content kinds, access classes, and entry kind. A source remains
 `multidisciplinary` when it needs credentials: Web of Science, Scopus,
 ScienceDirect, and Springer do not change category when local configuration is
 missing. ZJU Summon is likewise a multidisciplinary public API source.
 
-Paper Search derives the built-in `general` preset from published independent
+NB Paper Search derives the built-in `general` preset from published independent
 academic sources tagged `multidisciplinary`. The current members are `arxiv`,
 `core`, `crossref`, `openaire`, `openalex`, `sciencedirect`, `scopus`, `semantic`,
 `springer`, `wos`, and `zjusummon`. Runtime readiness then determines which members
@@ -131,10 +161,10 @@ The publish flow is:
 1. add or update provider source
 2. open a pull request; read-only CI verifies the complete release build
 3. merge to `main`, the stable publication channel
-4. GitHub Actions publishes the verified release assets for Paper Search CLI to consume
+4. GitHub Actions publishes the verified release assets for NB Paper Search to consume
 
 Provider runtime, installation, and package details are documented in the
-[Paper Search CLI provider guide](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers).
+[NB Paper Search provider guide](https://github.com/X-T-E-R/nb-paper-search/blob/main/README.md#extend-with-providers).
 
 ---
 

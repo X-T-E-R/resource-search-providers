@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import JSZip from "jszip";
 import { loadSourceInventory } from "./source-inventory.mjs";
+import { providerManifestCapabilityErrors } from "./validate-provider-manifest.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -124,6 +125,7 @@ for (const id of packageIds) {
   }
   if (!fs.existsSync(entryPath)) errors.push(`${id}: missing index.ts`);
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  errors.push(...providerManifestCapabilityErrors(manifest, `${id} manifest`));
   if (manifest.id !== id) {
     errors.push(`${id}: manifest id is ${String(manifest.id)}`);
   }
@@ -230,11 +232,23 @@ for (const id of packageIds) {
   const archiveManifest = JSON.parse(
     await archive.file("manifest.json").async("string"),
   );
+  errors.push(
+    ...providerManifestCapabilityErrors(
+      archiveManifest,
+      `${id} ZIP manifest`,
+    ),
+  );
   if (
     archiveManifest.id !== registryEntry.id ||
     archiveManifest.version !== registryEntry.version
   ) {
     errors.push(`${id}: ZIP manifest identity differs from registry`);
+  }
+  if (
+    JSON.stringify(archiveManifest.capabilities ?? null) !==
+    JSON.stringify(manifest.capabilities ?? null)
+  ) {
+    errors.push(`${id}: ZIP manifest capabilities differ from source manifest`);
   }
   const expectedInventory = {
     schemaVersion: sourceInventory.schemaVersion,

@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-[Paper Search CLI](https://github.com/X-T-E-R/paper-search-cli) 的官方外部搜索 provider 仓库。
+[NB Paper Search](https://github.com/X-T-E-R/nb-paper-search) 的官方外部搜索 provider 仓库。
 
 [English](./README.md)
 
@@ -8,7 +8,7 @@
 
 ## 这个仓库是干什么的
 
-这个仓库用来维护 Paper Search CLI 可安装的搜索源包。
+这个仓库用来维护 NB Paper Search 可安装的搜索源包。
 
 对大多数用户来说，需要使用下面的 registry 地址：
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 如果你是 Paper Search CLI 用户
+## 如果你是 NB Paper Search 用户
 
 这个仓库主要用来：
 
@@ -70,9 +70,37 @@ paper-search providers install <provider-id> --from official-search --apply --js
 
 机器可读的实际发布清单以 registry 为准。需要凭据的源即使默认启用，在完成配置前仍会显示为不可用。
 
+### 引文图谱能力
+
+引文扩展是一项 provider 能力，与搜索分类、预设和是否默认启用相互独立。
+独立的 `semantic` provider 目前声明支持双向 `citationGraph`：
+
+- `backward` 沿种子论文的参考文献向后扩展；
+- `forward` 沿引用种子论文的文献向前扩展。
+
+种子论文需要提供准确的 `semantic`、`doi` 或 `arxiv` 标识符。每个 provider
+分页请求最多获取 100 条关系。公开请求无需填写 provider 专有配置：`enabled`
+默认为 true，Semantic Scholar API Key 可选，也没有单独的引文图谱凭据或功能
+开关。NB Paper Search 使用该能力前，`semantic` 包仍须处于已安装、有效且启用
+状态。
+
+下面的命令依次安装 provider、查看不写入的计划，再启动有界运行：
+
+```bash
+paper-search providers install semantic --from official-search --apply --json
+paper-search citation plan --doi "10.1145/3290605.3300233" --provider semantic --direction backward --direction forward
+paper-search citation run --doi "10.1145/3290605.3300233" --provider semantic --direction backward --direction forward --depth 1 --max-nodes 100 --max-edges 200
+```
+
+请把示例 DOI 替换为种子论文的准确标识符。`citation plan` 会检查 provider
+是否可用、标识符与方向是否受支持，以及限制参数是否合法，不访问网络也不写入；
+`citation run` 会调用 provider，并保存可恢复的持久检查点。来源属于 `general`、
+某个分类或显式 `all`，并不代表它支持 `citationGraph`；引文扩展根据已安装
+provider 的 manifest 发现符合条件的 provider。
+
 分类、配置和实际执行相互独立。清单声明来源类型、领域、内容类型、访问类别与条目类型。来源需要凭据时不会改变领域分类：Web of Science、Scopus、ScienceDirect 和 Springer 在本机缺少配置时仍然是综合源；ZJU Summon 同样是综合型公开 API 来源。
 
-Paper Search 的内置 `general` 预设由“已发布、独立、学术、`multidisciplinary`”规则导出。当前成员为 `arxiv`、`core`、`crossref`、`openaire`、`openalex`、`sciencedirect`、`scopus`、`semantic`、`springer`、`wos`、`zjusummon`；运行时再根据本机安装、启用和必需配置判断哪些成员可以执行。显式 `all` 表示所有可运行的非 view 来源。`selection.defaultInAll` 只为旧版客户端保留兼容，不再定义 `general` 或 `all`，也不是分类字段。
+NB Paper Search 的内置 `general` 预设由“已发布、独立、学术、`multidisciplinary`”规则导出。当前成员为 `arxiv`、`core`、`crossref`、`openaire`、`openalex`、`sciencedirect`、`scopus`、`semantic`、`springer`、`wos`、`zjusummon`；运行时再根据本机安装、启用和必需配置判断哪些成员可以执行。显式 `all` 表示所有可运行的非 view 来源。`selection.defaultInAll` 只为旧版客户端保留兼容，不再定义 `general` 或 `all`，也不是分类字段。
 
 ### 来源计数
 
@@ -107,10 +135,10 @@ Paper Search 的内置 `general` 预设由“已发布、独立、学术、`mult
 1. 新增或修改 provider 源码
 2. 提交 Pull Request，由只读 CI 完整验证发布构建
 3. 合并到稳定发布分支 `main`
-4. GitHub Actions 发布已验证的 release 资产，供 Paper Search CLI 使用
+4. GitHub Actions 发布已验证的 release 资产，供 NB Paper Search 使用
 
 provider 运行时、安装和包格式请参阅
-[Paper Search CLI provider 指南](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers)。
+[NB Paper Search provider 指南](https://github.com/X-T-E-R/nb-paper-search/blob/main/README.md#extend-with-providers)。
 
 ---
 

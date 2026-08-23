@@ -81,6 +81,47 @@ export interface ProviderAPI {
   };
 }
 
+export type CitationDirection = "backward" | "forward";
+
+export type CitationIdentifierKind =
+  | "doi"
+  | "pmid"
+  | "arxiv"
+  | "semantic"
+  | "openalex"
+  | "scopus";
+
+export interface CitationIdentifiers {
+  doi?: string;
+  pmid?: string;
+  arxiv?: string;
+  semantic?: string;
+  openalex?: string;
+  scopus?: string;
+}
+
+export interface CitationPaper {
+  identifiers: CitationIdentifiers;
+  item: ResourceItem;
+  providerNativeId?: string;
+}
+
+export interface CitationPageRequest {
+  direction: CitationDirection;
+  target: CitationPaper;
+  pageSize: number;
+  cursor?: string;
+}
+
+export interface CitationRelationPage {
+  direction: CitationDirection;
+  target: CitationPaper;
+  relations: CitationPaper[];
+  nextCursor?: string;
+  exhausted: boolean;
+  observedAt: string;
+}
+
 /** What a provider bundle must return from createProvider(api) */
 export interface PluggableProviderImpl {
   search(query: string, options?: SearchOptions): Promise<SearchResult>;
@@ -88,6 +129,9 @@ export interface PluggableProviderImpl {
     sourceId: string,
     options?: Record<string, unknown>,
   ): Promise<PatentDetailResult>;
+  getCitationPage?(
+    request: CitationPageRequest,
+  ): Promise<CitationRelationPage>;
 }
 
 export type ProviderFactory = (api: ProviderAPI) => PluggableProviderImpl;
@@ -114,9 +158,18 @@ export interface ProviderManifest {
   searchTimeoutMs?: number;
   /** Allow reading these full pref keys (e.g. api.pubmed.key) */
   allowedGlobalPrefs?: string[];
+  capabilities?: ProviderCapabilities;
   /** Optional integrity sha256 of provider.js (for remote installs) */
   integrity?: { sha256?: string };
   inventory?: ProviderInventoryEntry;
+}
+
+export interface ProviderCapabilities {
+  citationGraph?: {
+    directions: CitationDirection[];
+    targetIdentifierKinds: CitationIdentifierKind[];
+    maxPageSize: number;
+  };
 }
 
 export interface ProviderInventoryEntry {

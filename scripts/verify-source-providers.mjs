@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import { parseHTML } from "linkedom";
+import { providerManifestCapabilityErrors } from "./validate-provider-manifest.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoot = path.join(root, "src", "providers", "packages");
@@ -104,6 +105,10 @@ function fixture(id, name) {
   return fs.readFileSync(path.join(packageRoot, id, "fixtures", name), "utf8");
 }
 
+function jsonFixture(id, name) {
+  return JSON.parse(fixture(id, name));
+}
+
 function assertUrlPermission(id, url) {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(packageRoot, id, "manifest.json"), "utf8"),
@@ -153,7 +158,7 @@ const successCases = {
       ],
     }),
     assertCall(call) {
-      assert.equal(call.url, "https://api.core.ac.uk/v3/search/works");
+      assert.equal(call.url, "https://api.core.ac.uk/v3/search/works/");
       assert.equal(call.options.params.q, "fixture query");
     },
   },
@@ -217,7 +222,7 @@ const successCases = {
   openaire: {
     config: { apiKey: "fixture-openaire-token" },
     response: ok({
-      header: { numFound: 1, page: 1, pageSize: 10 },
+      header: { numFound: 2, page: 1, pageSize: 10 },
       results: [
         {
           id: "openaire::fixture",
@@ -230,6 +235,15 @@ const successCases = {
             accessRight: { label: "OPEN" },
           },
         },
+        {
+          id: "dedup_wf_002::null-pids-fixture",
+          mainTitle: "OpenAIRE record without persistent identifiers",
+          pids: null,
+          bestAccessRight: { label: "Open Access" },
+          instances: {
+            urls: ["https://example.org/openaire-null-pids"],
+          },
+        },
       ],
     }),
     assertCall(call, result) {
@@ -237,6 +251,10 @@ const successCases = {
       assert.equal(call.options.headers.Authorization, "Bearer fixture-openaire-token");
       assert.equal(result.items[0].DOI, "10.1000/openaire");
       assert.equal(result.items[0].url, "https://example.org/openaire-fixture");
+      assert.equal(result.items[1].sourceId, "dedup_wf_002::null-pids-fixture");
+      assert.equal(result.items[1].DOI, undefined);
+      assert.equal(result.items[1].url, "https://example.org/openaire-null-pids");
+      assert.equal(result.items[1].rights, "Open Access");
     },
   },
   openreview: {
@@ -408,6 +426,178 @@ function iacrPageHtml(offset, count, total) {
   assert.equal(result.totalResults, 200);
 }
 
+{
+  const semanticModule = await loadProviderModule("semantic");
+  const semanticManifest = JSON.parse(
+    fs.readFileSync(path.join(packageRoot, "semantic", "manifest.json"), "utf8"),
+  );
+  assert.deepEqual(semanticManifest.capabilities?.citationGraph, {
+    directions: ["backward", "forward"],
+    targetIdentifierKinds: ["semantic", "doi", "arxiv"],
+    maxPageSize: 100,
+  });
+  assert.deepEqual(
+    providerManifestCapabilityErrors(semanticManifest, "semantic manifest"),
+    [],
+  );
+  assert.ok(
+    providerManifestCapabilityErrors({ capabilities: { citationGraph: {
+      directions: ["backward", "backward"],
+      targetIdentifierKinds: ["title"],
+      maxPageSize: 0,
+    } } }).length >= 3,
+    "citation graph manifest validation must reject duplicate/unknown/unbounded claims",
+  );
+
+  const target = {
+    identifiers: { doi: "10.1000/seed" },
+    item: { itemType: "journalArticle", title: "Seed paper" },
+  };
+  const backwardHarness = createApi({
+    config: { apiKey: "fixture-semantic-key" },
+    responder: () => ok(jsonFixture("semantic", "backward-page.json")),
+  });
+  const backwardPage = await semanticModule
+    .createProvider(backwardHarness.api)
+    .getCitationPage({ direction: "backward", target, pageSize: 2 });
+  assert.equal(backwardHarness.calls.length, 1);
+  assert.equal(backwardHarness.acquisitions, 1);
+  assert.equal(
+    backwardHarness.calls[0].url,
+    "https://api.semanticscholar.org/graph/v1/paper/DOI%3A10.1000%2Fseed/references",
+  );
+  assertUrlPermission("semantic", backwardHarness.calls[0].url);
+  assert.deepEqual(backwardHarness.calls[0].options.params, {
+    offset: 0,
+    limit: 2,
+    fields:
+      "paperId,title,abstract,venue,year,citationCount,isOpenAccess,openAccessPdf,fieldsOfStudy,publicationDate,journal,authors,externalIds,url",
+  });
+  assert.equal(
+    backwardHarness.calls[0].options.headers["x-api-key"],
+    "fixture-semantic-key",
+  );
+  assert.equal(backwardPage.direction, "backward");
+  assert.equal(backwardPage.target, target);
+  assert.equal(backwardPage.relations.length, 2);
+  assert.deepEqual(backwardPage.relations[0].identifiers, {
+    semantic: "1111111111111111111111111111111111111111",
+    doi: "10.1000/backward.1",
+    arxiv: "2305.00001",
+  });
+  assert.equal(
+    backwardPage.relations[0].providerNativeId,
+    "1111111111111111111111111111111111111111",
+  );
+  assert.equal(backwardPage.relations[0].item.source, "semantic");
+  assert.equal(
+    backwardPage.relations[0].item.sourceId,
+    "1111111111111111111111111111111111111111",
+  );
+  assert.equal(backwardPage.relations[0].item.DOI, "10.1000/backward.1");
+  assert.equal(backwardPage.nextCursor, "2");
+  assert.equal(backwardPage.exhausted, false);
+  assert.match(backwardPage.observedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+  const forwardHarness = createApi({
+    responder: () => ok(jsonFixture("semantic", "forward-page.json")),
+  });
+  const forwardPage = await semanticModule
+    .createProvider(forwardHarness.api)
+    .getCitationPage({
+      direction: "forward",
+      target: {
+        identifiers: { semantic: "seed-semantic-id", doi: "10.1000/fallback" },
+        item: { itemType: "journalArticle", title: "Seed paper" },
+      },
+      pageSize: 25,
+      cursor: "4",
+    });
+  assert.equal(
+    forwardHarness.calls[0].url,
+    "https://api.semanticscholar.org/graph/v1/paper/seed-semantic-id/citations",
+  );
+  assert.equal(forwardHarness.calls[0].options.params.offset, 4);
+  assert.equal(forwardHarness.calls[0].options.params.limit, 25);
+  assert.deepEqual(forwardHarness.calls[0].options.headers, {});
+  assert.equal(forwardPage.relations.length, 1);
+  assert.equal(forwardPage.relations[0].identifiers.doi, "10.1000/forward.1");
+  assert.equal(forwardPage.nextCursor, undefined);
+  assert.equal(forwardPage.exhausted, true);
+
+  const emptyHarness = createApi({
+    responder: () => ok(jsonFixture("semantic", "empty-page.json")),
+  });
+  const emptyPage = await semanticModule.createProvider(emptyHarness.api).getCitationPage({
+    direction: "backward",
+    target: {
+      identifiers: { arxiv: "2305.00001v2" },
+      item: { itemType: "journalArticle", title: "Seed paper" },
+    },
+    pageSize: 10,
+  });
+  assert.equal(
+    emptyHarness.calls[0].url,
+    "https://api.semanticscholar.org/graph/v1/paper/ARXIV%3A2305.00001v2/references",
+  );
+  assert.deepEqual(emptyPage.relations, []);
+  assert.equal(emptyPage.exhausted, true, "verified empty citation page is success");
+
+  const rateLimitHarness = createApi({
+    responder: () => ({
+      status: 429,
+      statusText: "Too Many Requests",
+      headers: {},
+      data: { message: "fixture quota" },
+    }),
+  });
+  await assert.rejects(
+    semanticModule.createProvider(rateLimitHarness.api).getCitationPage({
+      direction: "forward",
+      target,
+      pageSize: 10,
+    }),
+    /HTTP 429/,
+  );
+  assert.equal(rateLimitHarness.acquisitions, 1);
+
+  for (const invalidResponse of [
+    { offset: 0, error: "application failure" },
+    { offset: 0, next: 0, data: [] },
+    { offset: 0, data: [{}] },
+  ]) {
+    const parserHarness = createApi({ responder: () => ok(invalidResponse) });
+    await assert.rejects(
+      semanticModule.createProvider(parserHarness.api).getCitationPage({
+        direction: "forward",
+        target,
+        pageSize: 10,
+      }),
+      /Semantic Scholar citation/,
+    );
+  }
+
+  for (const invalidRequest of [
+    { direction: "forward", target, pageSize: 101 },
+    { direction: "forward", target, pageSize: 10, cursor: "not-an-offset" },
+    {
+      direction: "forward",
+      target: {
+        identifiers: { pmid: "1234" },
+        item: { itemType: "journalArticle", title: "Seed paper" },
+      },
+      pageSize: 10,
+    },
+  ]) {
+    const invalidHarness = createApi({ responder: () => ok({ data: [] }) });
+    await assert.rejects(
+      semanticModule.createProvider(invalidHarness.api).getCitationPage(invalidRequest),
+    );
+    assert.equal(invalidHarness.calls.length, 0);
+    assert.equal(invalidHarness.acquisitions, 0);
+  }
+}
+
 console.log(
-  `[verify-source-providers] ok (${adoptedIds.length} adopted providers: request mapping, normalization, HTTP 429, credentials, and HTML fixtures)`,
+  `[verify-source-providers] ok (${adoptedIds.length} adopted providers plus Semantic Scholar citation graph: request mapping, normalization, pagination, HTTP 429, credentials, and fixtures)`,
 );

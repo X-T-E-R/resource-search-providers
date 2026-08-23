@@ -5,7 +5,7 @@ import type {
   SearchResult,
 } from "../../../models/types";
 
-const SEARCH_URL = "https://api.core.ac.uk/v3/search/works";
+const SEARCH_URL = "https://api.core.ac.uk/v3/search/works/";
 
 export function createProvider(api: ProviderAPI) {
   return {
