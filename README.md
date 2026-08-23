@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-Official external search-provider repository for [Paper Search CLI X](https://github.com/X-T-E-R/paper-search-cli).
+Official external search-provider repository for [NB Paper Search](https://github.com/X-T-E-R/nb-paper-search).
 
 [简体中文](./README-zh.md)
 
@@ -8,7 +8,7 @@ Official external search-provider repository for [Paper Search CLI X](https://gi
 
 ## What This Repository Is For
 
-This repository contains installable search-source packages used by Paper Search CLI X.
+This repository contains installable search-source packages used by NB Paper Search.
 
 For most users, the registry URL is:
 
@@ -19,7 +19,7 @@ until `--apply` is supplied.
 
 ---
 
-## For Paper Search CLI X Users
+## For NB Paper Search Users
 
 Use this repository when you want to:
 
@@ -85,7 +85,7 @@ It accepts an exact `semantic`, `doi`, or `arxiv` identifier and requests at mos
 100 relations per provider page. Public requests need no provider-specific value:
 `enabled` defaults to true, the Semantic Scholar API key is optional, and there
 is no separate citation-graph credential or feature switch. The package must
-still be installed, valid, and enabled before Paper Search CLI X can use it.
+still be installed, valid, and enabled before NB Paper Search can use it.
 
 Install the provider, inspect a write-free plan, and then start a bounded run:
 
@@ -108,7 +108,7 @@ source type, domains, content kinds, access classes, and entry kind. A source re
 ScienceDirect, and Springer do not change category when local configuration is
 missing. ZJU Summon is likewise a multidisciplinary public API source.
 
-Paper Search CLI X derives the built-in `general` preset from published independent
+NB Paper Search derives the built-in `general` preset from published independent
 academic sources tagged `multidisciplinary`. The current members are `arxiv`,
 `core`, `crossref`, `openaire`, `openalex`, `sciencedirect`, `scopus`, `semantic`,
 `springer`, `wos`, and `zjusummon`. Runtime readiness then determines which members
@@ -161,10 +161,10 @@ The publish flow is:
 1. add or update provider source
 2. open a pull request; read-only CI verifies the complete release build
 3. merge to `main`, the stable publication channel
-4. GitHub Actions publishes the verified release assets for Paper Search CLI X to consume
+4. GitHub Actions publishes the verified release assets for NB Paper Search to consume
 
 Provider runtime, installation, and package details are documented in the
-[Paper Search CLI X provider guide](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers).
+[NB Paper Search provider guide](https://github.com/X-T-E-R/nb-paper-search/blob/main/README.md#extend-with-providers).
 
 ---
 

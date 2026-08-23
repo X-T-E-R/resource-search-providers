@@ -1,6 +1,6 @@
 # Resource Search Providers
 
-[Paper Search CLI X](https://github.com/X-T-E-R/paper-search-cli) 的官方外部搜索 provider 仓库。
+[NB Paper Search](https://github.com/X-T-E-R/nb-paper-search) 的官方外部搜索 provider 仓库。
 
 [English](./README.md)
 
@@ -8,7 +8,7 @@
 
 ## 这个仓库是干什么的
 
-这个仓库用来维护 Paper Search CLI X 可安装的搜索源包。
+这个仓库用来维护 NB Paper Search 可安装的搜索源包。
 
 对大多数用户来说，需要使用下面的 registry 地址：
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 如果你是 Paper Search CLI X 用户
+## 如果你是 NB Paper Search 用户
 
 这个仓库主要用来：
 
@@ -81,7 +81,7 @@ paper-search providers install <provider-id> --from official-search --apply --js
 种子论文需要提供准确的 `semantic`、`doi` 或 `arxiv` 标识符。每个 provider
 分页请求最多获取 100 条关系。公开请求无需填写 provider 专有配置：`enabled`
 默认为 true，Semantic Scholar API Key 可选，也没有单独的引文图谱凭据或功能
-开关。Paper Search CLI X 使用该能力前，`semantic` 包仍须处于已安装、有效且启用
+开关。NB Paper Search 使用该能力前，`semantic` 包仍须处于已安装、有效且启用
 状态。
 
 下面的命令依次安装 provider、查看不写入的计划，再启动有界运行：
@@ -100,7 +100,7 @@ provider 的 manifest 发现符合条件的 provider。
 
 分类、配置和实际执行相互独立。清单声明来源类型、领域、内容类型、访问类别与条目类型。来源需要凭据时不会改变领域分类：Web of Science、Scopus、ScienceDirect 和 Springer 在本机缺少配置时仍然是综合源；ZJU Summon 同样是综合型公开 API 来源。
 
-Paper Search CLI X 的内置 `general` 预设由“已发布、独立、学术、`multidisciplinary`”规则导出。当前成员为 `arxiv`、`core`、`crossref`、`openaire`、`openalex`、`sciencedirect`、`scopus`、`semantic`、`springer`、`wos`、`zjusummon`；运行时再根据本机安装、启用和必需配置判断哪些成员可以执行。显式 `all` 表示所有可运行的非 view 来源。`selection.defaultInAll` 只为旧版客户端保留兼容，不再定义 `general` 或 `all`，也不是分类字段。
+NB Paper Search 的内置 `general` 预设由“已发布、独立、学术、`multidisciplinary`”规则导出。当前成员为 `arxiv`、`core`、`crossref`、`openaire`、`openalex`、`sciencedirect`、`scopus`、`semantic`、`springer`、`wos`、`zjusummon`；运行时再根据本机安装、启用和必需配置判断哪些成员可以执行。显式 `all` 表示所有可运行的非 view 来源。`selection.defaultInAll` 只为旧版客户端保留兼容，不再定义 `general` 或 `all`，也不是分类字段。
 
 ### 来源计数
 
@@ -135,10 +135,10 @@ Paper Search CLI X 的内置 `general` 预设由“已发布、独立、学术�
 1. 新增或修改 provider 源码
 2. 提交 Pull Request，由只读 CI 完整验证发布构建
 3. 合并到稳定发布分支 `main`
-4. GitHub Actions 发布已验证的 release 资产，供 Paper Search CLI X 使用
+4. GitHub Actions 发布已验证的 release 资产，供 NB Paper Search 使用
 
 provider 运行时、安装和包格式请参阅
-[Paper Search CLI X provider 指南](https://github.com/X-T-E-R/paper-search-cli/blob/main/README.md#providers)。
+[NB Paper Search provider 指南](https://github.com/X-T-E-R/nb-paper-search/blob/main/README.md#extend-with-providers)。
 
 ---
 
